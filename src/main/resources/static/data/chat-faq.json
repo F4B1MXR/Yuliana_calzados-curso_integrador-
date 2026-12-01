@@ -1,0 +1,34 @@
+{
+  "welcome": "¡Hola! Soy el asistente de Yuliana Calzados. ¿Sobre qué tema necesitas ayuda?",
+  "fallback": "No estoy seguro de haber entendido. Elige una de las opciones o escríbenos por WhatsApp al 960 395 394 para ayudarte.",
+  "categories": [
+    {
+      "id": "horarios",
+      "label": "Horarios",
+      "question": "¿Cuál es el horario de atención?",
+      "keywords": ["horario", "horarios", "atienden", "atención", "abierto"],
+      "answer": "Atendemos de lunes a sábado, de 9:00 a. m. a 7:00 p. m."
+    },
+    {
+      "id": "envios",
+      "label": "Envíos",
+      "question": "¿A qué lugares realizan envíos?",
+      "keywords": ["envío", "envíos", "entrega", "delivery", "despacho", "demora"],
+      "answer": "Realizamos envíos a Trujillo, Lima, Arequipa, Chiclayo y otras provincias. El costo y el plazo dependen de tu ubicación; podrás revisar el costo durante el proceso de compra."
+    },
+    {
+      "id": "pagos",
+      "label": "Formas de pago",
+      "question": "¿Qué formas de pago aceptan?",
+      "keywords": ["pago", "pagos", "tarjeta", "visa", "mastercard", "yape", "plin", "transferencia"],
+      "answer": "Aceptamos Yape, Plin y transferencias bancarias por BCP e Interbank corroboras tu pago enviandolo a nuestro whatsapp al 960 395 394."
+    },
+    {
+      "id": "pedido",
+      "label": "Estado del pedido",
+      "question": "¿Cómo consulto el estado de mi pedido?",
+      "keywords": ["pedido", "compra", "orden", "estado", "seguimiento", "rastrear"],
+      "answer": "Este chat no consulta el estado de pedidos en tiempo real. Para verificar tu pedido, escríbenos por WhatsApp al 960 395 394 e indica tu número de pedido."
+    }
+  ]
+}

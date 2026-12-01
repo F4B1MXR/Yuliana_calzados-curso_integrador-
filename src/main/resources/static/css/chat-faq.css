@@ -1,0 +1,229 @@
+.chat-faq-widget,
+.chat-faq-widget * {
+    box-sizing: border-box;
+}
+
+.chat-faq-widget {
+    --chat-faq-dark: #3B2F2A;
+    --chat-faq-brown: #8B6B4F;
+    --chat-faq-gold: #C9A86A;
+    --chat-faq-ivory: #FAF7F2;
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1040;
+    font-family: inherit;
+}
+
+.chat-faq-launcher {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 28px;
+    background: var(--chat-faq-dark);
+    box-shadow: 0 6px 22px rgb(29 23 20 / 24%);
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.chat-faq-launcher:hover,
+.chat-faq-launcher:focus-visible {
+    background: var(--chat-faq-brown);
+}
+
+.chat-faq-launcher svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: var(--chat-faq-gold);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.chat-faq-panel {
+    position: absolute;
+    right: 0;
+    bottom: 68px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: min(360px, calc(100vw - 32px));
+    height: min(500px, calc(100vh - 112px));
+    overflow: hidden;
+    border: 1px solid rgb(59 47 42 / 14%);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 10px 35px rgb(29 23 20 / 22%);
+}
+
+.chat-faq-panel[hidden] {
+    display: none;
+}
+
+.chat-faq-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px;
+    background: var(--chat-faq-dark);
+    color: #fff;
+}
+
+.chat-faq-header div {
+    display: grid;
+    gap: 3px;
+}
+
+.chat-faq-header strong {
+    font-size: 15px;
+}
+
+.chat-faq-header span {
+    color: rgb(255 255 255 / 75%);
+    font-size: 12px;
+}
+
+.chat-faq-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-size: 26px;
+    line-height: 1;
+}
+
+.chat-faq-close:hover,
+.chat-faq-close:focus-visible {
+    background: rgb(255 255 255 / 15%);
+}
+
+.chat-faq-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    padding: 18px 14px;
+    background: var(--chat-faq-ivory);
+}
+
+.chat-faq-message {
+    max-width: 88%;
+    padding: 11px 13px;
+    border: 1px solid rgb(139 107 79 / 28%);
+    border-radius: 14px 14px 14px 4px;
+    color: var(--chat-faq-dark);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.chat-faq-message--assistant {
+    align-self: flex-start;
+    background: #fff;
+}
+
+.chat-faq-message--user {
+    align-self: flex-end;
+    border-color: var(--chat-faq-brown);
+    border-radius: 14px 14px 4px 14px;
+    background: var(--chat-faq-brown);
+    color: #fff;
+}
+
+.chat-faq-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chat-faq-option {
+    padding: 7px 11px;
+    border: 1px solid var(--chat-faq-brown);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--chat-faq-dark);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}
+
+.chat-faq-option:hover,
+.chat-faq-option:focus-visible {
+    background: var(--chat-faq-dark);
+    color: #fff;
+}
+
+.chat-faq-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid rgb(59 47 42 / 12%);
+    background: #fff;
+}
+
+.chat-faq-form input {
+    min-width: 0;
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #d8cec4;
+    border-radius: 22px;
+    color: var(--chat-faq-dark);
+    font: inherit;
+    font-size: 14px;
+}
+
+.chat-faq-form input:focus {
+    border-color: var(--chat-faq-brown);
+    outline: 2px solid rgb(139 107 79 / 20%);
+}
+
+.chat-faq-form button {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--chat-faq-dark);
+    color: #fff;
+    cursor: pointer;
+}
+
+.chat-faq-form button:hover,
+.chat-faq-form button:focus-visible {
+    background: var(--chat-faq-brown);
+}
+
+.chat-faq-form button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+@media (max-width: 576px) {
+    .chat-faq-widget {
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .chat-faq-panel {
+        bottom: 64px;
+        height: min(500px, calc(100vh - 96px));
+    }
+}
