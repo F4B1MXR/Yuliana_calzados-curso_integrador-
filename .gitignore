@@ -38,6 +38,7 @@ Thumbs.db
 
 # Archivos de registro
 *.log
+logs/
 
 # Archivos locales y credenciales privadas
 .env

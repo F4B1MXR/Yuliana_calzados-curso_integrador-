@@ -45,6 +45,15 @@ Yuliana Calzados es un sistema web orientado a la venta de calzado femenino. Su 
 
 6. Abrir el navegador y acceder a `http://localhost:8080/`.
 
+## Monitoreo y logs
+
+Actuator sirve para monitorear la aplicación; la escritura de logs se configura por separado. Spring Boot Actuator expone estos endpoints:
+
+- `http://localhost:8080/actuator/health`: estado de la aplicación.
+- `http://localhost:8080/actuator/info`: información básica de la aplicación.
+
+Los logs de Spring Boot se escriben en `logs/yuliana-calzados.txt`, relativo a la carpeta desde la que se inicia la aplicación. Para registrar eventos propios desde un servicio o controlador, usa SLF4J (`LoggerFactory` y `log.info(...)`). La carpeta y el archivo se crean al iniciar; `logs/` está excluida del control de versiones.
+
 ## Control de versiones
 
 El proyecto utiliza Git para registrar los cambios mediante commits y GitHub para alojar el repositorio remoto y mantener un historial de versiones.

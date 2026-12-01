@@ -45,46 +45,96 @@
         </div>
     </section>
 
-    <main class="container py-3">
-        <h2 class="text-center fw-bold mb-4">Nuestra colección</h2>
-
+    <main class="container-fluid py-3 coleccion-main">
         <div th:if="${#lists.isEmpty(productos)}" class="alert text-center" role="status">
             Aún no hay productos activos para mostrar.
         </div>
 
-        <div th:unless="${#lists.isEmpty(productos)}" class="row g-4" id="listaProductos">
-            <div th:each="producto : ${productos}"
-                class="col-12 col-md-6 col-lg-4 tarjeta-producto"
-                th:data-categoria="${producto.categoria.idCategoria}">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}"
-                        class="card-img-top"
-                        style="height: 250px; object-fit: cover;"
-                        th:alt="${producto.modeloProd}">
-                    <div class="card-body d-flex flex-column">
-                        <span class="badge text-bg-light align-self-start mb-2"
-                            th:text="${producto.categoria.nombreCat}"></span>
-                        <h5 class="card-title" th:text="${producto.modeloProd}"></h5>
-                        <p class="card-text text-muted"
-                            th:text="${#strings.isEmpty(producto.descripcionProd) ? 'Calzado para cada ocasión.' : producto.descripcionProd}">
-                        </p>
-                        <p class="fw-bold fs-5 text-dark"
-                            th:text="|S/ ${#numbers.formatDecimal(producto.precioProd, 1, 2)}|"></p>
-                        <button type="button"
-                            class="btn mt-auto text-white btn-detalle"
-                            data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle"
-                            th:data-id="${producto.idProducto}"
-                            th:data-producto="${producto.modeloProd}"
-                            th:data-descripcion="${producto.descripcionProd}"
-                            th:data-categoria="${producto.categoria.nombreCat}"
-                            th:data-precio="${producto.precioProd}"
-                            th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}">
-                            Ver detalles
+        <div th:unless="${#lists.isEmpty(productos)}" class="coleccion-layout">
+            <aside>
+                <section class="filtros-coleccion" aria-labelledby="tituloFiltros">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h3 id="tituloFiltros" class="filtros-coleccion-titulo mb-0">Filtrar por</h3>
+                        <button type="button" class="btn btn-link p-0 filtros-limpiar" id="limpiarFiltros">
+                            Limpiar
                         </button>
                     </div>
+
+                    <fieldset class="filtro-grupo">
+                        <legend class="filtro-grupo-titulo">Talla</legend>
+                        <div id="filtrosTallas" class="filtro-opciones">
+                            <span class="small text-secondary">Cargando tallas...</span>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="filtro-grupo">
+                        <legend class="filtro-grupo-titulo">Color</legend>
+                        <div id="filtrosColores" class="filtro-opciones">
+                            <span class="small text-secondary">Cargando colores...</span>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="filtro-grupo mb-0">
+                        <legend class="filtro-grupo-titulo">Precio (S/)</legend>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label for="precioDesde" class="form-label small mb-1">Mínimo</label>
+                                <input type="number" class="form-control form-control-sm filtro-precio"
+                                    id="precioDesde" min="0" step="0.01" inputmode="decimal" aria-label="Precio mínimo">
+                            </div>
+                            <div class="col-6">
+                                <label for="precioHasta" class="form-label small mb-1">Máximo</label>
+                                <input type="number" class="form-control form-control-sm filtro-precio"
+                                    id="precioHasta" min="0" step="0.01" inputmode="decimal" aria-label="Precio máximo">
+                            </div>
+                        </div>
+                    </fieldset>
+                </section>
+            </aside>
+
+            <section class="coleccion-productos container" aria-labelledby="tituloColeccion">
+                <h2 id="tituloColeccion" class="text-center fw-bold mb-3">Nuestra colección</h2>
+                <p id="resultadoProductos" class="small text-secondary text-lg-end mb-3" aria-live="polite"></p>
+                <div class="row g-4" id="listaProductos">
+                    <div th:each="producto : ${productos}"
+                        class="col-12 col-md-6 col-lg-4 tarjeta-producto"
+                        th:data-categoria="${producto.categoria.idCategoria}"
+                        th:data-producto-id="${producto.idProducto}"
+                        th:data-precio="${producto.precioProd}">
+                        <div class="card h-100 shadow-sm">
+                            <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}"
+                                class="card-img-top"
+                                style="height: 250px; object-fit: cover;"
+                                th:alt="${producto.modeloProd}">
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge text-bg-light align-self-start mb-2"
+                                    th:text="${producto.categoria.nombreCat}"></span>
+                                <h5 class="card-title" th:text="${producto.modeloProd}"></h5>
+                                <p class="card-text text-muted"
+                                    th:text="${#strings.isEmpty(producto.descripcionProd) ? 'Calzado para cada ocasión.' : producto.descripcionProd}">
+                                </p>
+                                <p class="fw-bold fs-5 text-dark"
+                                    th:text="|S/ ${#numbers.formatDecimal(producto.precioProd, 1, 2)}|"></p>
+                                <button type="button"
+                                    class="btn mt-auto text-white btn-detalle"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalDetalle"
+                                    th:data-id="${producto.idProducto}"
+                                    th:data-producto="${producto.modeloProd}"
+                                    th:data-descripcion="${producto.descripcionProd}"
+                                    th:data-categoria="${producto.categoria.nombreCat}"
+                                    th:data-precio="${producto.precioProd}"
+                                    th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}">
+                                    Ver detalles
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+                <p id="sinResultados" class="alert text-center mt-4 d-none" role="status">
+                    No hay productos que coincidan con los filtros seleccionados.
+                </p>
+            </section>
         </div>
     </main>
 
