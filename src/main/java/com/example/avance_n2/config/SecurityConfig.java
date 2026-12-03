@@ -1,0 +1,105 @@
+package com.example.avance_n2.config;
+
+import com.example.avance_n2.models.SesionUsuario;
+import com.example.avance_n2.services.AuthService;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+
+import jakarta.servlet.http.HttpSession;
+
+@Configuration
+public class SecurityConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            AuthenticationSuccessHandler authenticationSuccessHandler)
+            throws Exception {
+
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/", "/index", "/login", "/registro",
+                    "/coleccion", "/carrito", "/contacto",
+                    "/css/**", "/js/**", "/img/**",
+                    "/uploads/**", "/webjars/**", "/error"
+                ).permitAll()
+                .requestMatchers("/ventas-web/comprar/**")
+                    .hasRole("Cliente")
+                .requestMatchers("/admin/**", "/usuarios/**",
+                    "/trabajadores/**", "/clientes/**", "/productos/**",
+                    "/categorias/**", "/variaciones/**",
+                    "/ventas-web/**", "/detalles-ventas-web/**")
+                    .hasRole("Administrador")
+                .requestMatchers("/ventas-fisicas/**",
+                    "/detalles-ventas-fisicas/**",
+                    "/cajas/**")
+                    .hasRole("Vendedor")
+                .requestMatchers("/api/carrito/**", "/checkout",
+                    "/confirmacion")
+                    .authenticated()
+                .anyRequest().authenticated()
+            )
+            .exceptionHandling(exception -> exception
+                .accessDeniedHandler((request, response, denied) ->
+                    response.sendRedirect(
+                        request.getContextPath() + "/index"))
+            )
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .usernameParameter("correoUsu")
+                .passwordParameter("contrasenaUsu")
+                .successHandler(authenticationSuccessHandler)
+                .failureHandler(new SimpleUrlAuthenticationFailureHandler(
+                    "/login?error"))
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .logoutSuccessUrl("/login?logout")
+            );
+
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationSuccessHandler authenticationSuccessHandler(
+            AuthService authService) {
+        return (request, response, authentication) -> {
+            String correo = authentication.getName();
+            SesionUsuario usuario =
+                authService.obtenerSesionUsuario(correo);
+            HttpSession session = request.getSession();
+
+            if (usuario == null) {
+                session.invalidate();
+                response.sendRedirect("/login?error");
+                return;
+            }
+
+            session.setAttribute("usuarioSesion", usuario);
+
+            if ("Administrador".equals(usuario.getRol())) {
+                response.sendRedirect("/admin");
+            } else if ("Vendedor".equals(usuario.getRol())) {
+                response.sendRedirect("/ventas-fisicas");
+            } else {
+                response.sendRedirect("/index");
+            }
+        };
+    }
+}

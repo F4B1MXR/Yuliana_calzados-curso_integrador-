@@ -74,6 +74,20 @@ public class AuthService {
             .orElse(null);
     }
 
+    @Transactional(readOnly = true)
+    public SesionUsuario obtenerSesionUsuario(String correoUsu) {
+        if (correoUsu == null || correoUsu.isBlank()) {
+            return null;
+        }
+
+        return usuarioRepository
+            .findByCorreoUsu(correoUsu.trim().toLowerCase(Locale.ROOT))
+            .filter(usuario ->
+                usuario.getEstadoUsu() == Usuario.EstadoUsuario.Activo)
+            .map(this::crearSesion)
+            .orElse(null);
+    }
+
     private SesionUsuario crearSesion(Usuario usuario) {
 
         Trabajador trabajador = usuario.getTrabajador();

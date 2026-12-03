@@ -38,6 +38,9 @@
                                 </span>
                                 <div id="opcionesTalla" class="detalle-opciones-variacion d-flex gap-2" role="group"
                                     aria-label="Selecciona una talla"></div>
+                                <div id="errorTalla" class="invalid-feedback" role="alert">
+                                    Debes seleccionar una talla.
+                                </div>
                                 <select class="visually-hidden" id="selectTalla" tabindex="-1" aria-hidden="true">
                                     <option value="">Elige una talla</option>
                                 </select>
@@ -47,8 +50,15 @@
                                 <span class="form-label fw-semibold d-block mb-2">
                                     Color <span class="text-danger">*</span>
                                 </span>
-                                <div id="opcionesColor" class="detalle-opciones-variacion d-flex gap-2" role="group"
-                                    aria-label="Selecciona un color"></div>
+                                <div class="detalle-color-opciones">
+                                    <div id="avisoSeleccionTalla" class="detalle-aviso-color"
+                                        role="status" aria-live="polite">
+                                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                        <span>Selecciona una talla para ver los colores disponibles</span>
+                                    </div>
+                                    <div id="opcionesColor" class="detalle-opciones-variacion d-flex gap-2"
+                                        role="group" aria-label="Selecciona un color"></div>
+                                </div>
                                 <select class="visually-hidden" id="selectColor" tabindex="-1" aria-hidden="true">
                                     <option value="">Elige un color</option>
                                 </select>
@@ -76,12 +86,26 @@
                                     id="btnAgregarCarrito" disabled>
                                     <i class="bi bi-bag-plus me-2"></i>Añadir al carrito
                                 </button>
-                                <small id="mensajeCarrito" class="text-success"></small>
                             </div>
                         </div>
                     </div>
+
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="toast-carrito" class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toastCarrito" class="toast align-items-center text-bg-success border-0 shadow"
+        role="status" aria-live="polite" aria-atomic="true" data-bs-delay="3000">
+        <div class="d-flex">
+            <div class="toast-body d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill toast-carrito-icon"></i>
+                <span>Añadido al carrito</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast" aria-label="Cerrar"></button>
         </div>
     </div>
 </div>

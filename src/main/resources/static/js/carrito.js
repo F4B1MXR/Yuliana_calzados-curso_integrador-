@@ -12,9 +12,27 @@ document.addEventListener("DOMContentLoaded", function () {
     const ID_USUARIO = Number.isInteger(checkoutUsuarioId)
         && checkoutUsuarioId > 0
         ? checkoutUsuarioId
-        : 2;
-    const API_CARRITO = "/api/carrito/" + ID_USUARIO;
+        : null;
+    const API_CARRITO = ID_USUARIO
+        ? "/api/carrito/" + ID_USUARIO
+        : null;
     const COSTO_ENVIO = 15;
+
+    function encabezadosConCsrf(headers) {
+        const token = navbar?.dataset.csrfToken;
+        const header = navbar?.dataset.csrfHeader;
+
+        if (!token || !header) {
+            throw new Error(
+                "No se pudo validar la solicitud. Recarga la página e inténtalo nuevamente."
+            );
+        }
+
+        return {
+            ...headers,
+            [header]: token
+        };
+    }
 
     // Los productos se mantienen en memoria.
     // La fuente principal de datos es Spring Boot y MySQL.
@@ -87,6 +105,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (respuesta.status === 204) {
             return null;
+        }
+
+        const contentType = respuesta.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+            throw new Error(
+                "La sesión expiró o el servidor no devolvió JSON. Inicia sesión nuevamente."
+            );
         }
 
         return respuesta.json();
@@ -177,6 +202,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const disponibilidad = document.getElementById("disponibilidadVariacion");
         const opcionesTalla = document.getElementById("opcionesTalla");
         const opcionesColor = document.getElementById("opcionesColor");
+        const avisoSeleccionTalla =
+            document.getElementById("avisoSeleccionTalla");
+        const errorTalla = document.getElementById("errorTalla");
+
+        if (errorTalla) {
+            errorTalla.classList.remove("d-block");
+        }
 
         productoSeleccionado.variaciones = Array.from(
             catalogo.querySelectorAll("[data-producto-id]")
@@ -197,6 +229,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const tallas = Array.from(new Set(productoSeleccionado.variaciones.map(function (variacion) {
             return variacion.talla;
         })));
+        if (avisoSeleccionTalla) {
+            avisoSeleccionTalla.classList.toggle("d-none", tallas.length === 0);
+        }
         tallas.forEach(function (talla) {
             agregarOpcion(selectTalla, talla, talla, false);
         });
@@ -230,6 +265,19 @@ document.addEventListener("DOMContentLoaded", function () {
     if (selectorTalla && selectorColor
             && document.getElementById("variacionesCatalogo")) {
         selectorTalla.addEventListener("change", function () {
+            const errorTalla = document.getElementById("errorTalla");
+            if (errorTalla) {
+                errorTalla.classList.remove("d-block");
+            }
+            const avisoSeleccionTalla =
+                document.getElementById("avisoSeleccionTalla");
+            if (avisoSeleccionTalla) {
+                avisoSeleccionTalla.classList.toggle(
+                    "d-none",
+                    Boolean(selectorTalla.value)
+                );
+            }
+
             const variaciones = productoSeleccionado
                 ? productoSeleccionado.variaciones || []
                 : [];
@@ -354,6 +402,14 @@ document.addEventListener("DOMContentLoaded", function () {
     // ============================================
 
     async function cargarCarrito() {
+        if (!ID_USUARIO) {
+            carritoActual = [];
+            renderizarCarrito();
+            renderizarOffcanvas();
+            renderizarCheckout();
+            return;
+        }
+
         try {
             const respuesta = await fetch(API_CARRITO);
             const detalles = await procesarRespuesta(respuesta);
@@ -394,9 +450,9 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             const respuesta = await fetch(API_CARRITO + "/productos", {
                 method: "POST",
-                headers: {
+                headers: encabezadosConCsrf({
                     "Content-Type": "application/json"
-                },
+                }),
                 body: JSON.stringify({
                     idProducto: Number(producto.id),
                     cantidad: Number(producto.cantidad),
@@ -409,14 +465,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             await cargarCarrito();
 
-            const mensaje = document.getElementById("mensajeCarrito");
-
-            if (mensaje) {
-                mensaje.textContent = "✓ Añadido al carrito";
-
-                setTimeout(function () {
-                    mensaje.textContent = "";
-                }, 2000);
+            const toast = document.getElementById("toastCarrito");
+            if (toast) {
+                window.bootstrap.Toast.getOrCreateInstance(toast).show();
             }
 
         } catch (error) {
@@ -452,7 +503,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 encodeURIComponent(idDetalle) +
                 "?cantidad=" + nuevaCantidad,
                 {
-                    method: "PUT"
+                    method: "PUT",
+                    headers: encabezadosConCsrf({})
                 }
             );
 
@@ -474,7 +526,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 API_CARRITO + "/productos/" +
                 encodeURIComponent(idDetalle),
                 {
-                    method: "DELETE"
+                    method: "DELETE",
+                    headers: encabezadosConCsrf({})
                 }
             );
 
@@ -805,6 +858,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (btnAgregar) {
         btnAgregar.addEventListener("click", async function () {
+            if (!ID_USUARIO) {
+                window.location.href = "/login";
+                return;
+            }
+
             if (!productoSeleccionado) {
                 alert("Primero selecciona un producto.");
                 return;
@@ -817,7 +875,10 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             if (!selectTalla || !selectTalla.value) {
-                alert("Debes seleccionar una talla.");
+                const errorTalla = document.getElementById("errorTalla");
+                if (errorTalla) {
+                    errorTalla.classList.add("d-block");
+                }
                 return;
             }
 
@@ -1003,9 +1064,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     "/ventas-web/comprar/" + ID_USUARIO,
                     {
                         method: "POST",
-                        headers: {
+                        headers: encabezadosConCsrf({
                             "Content-Type": "application/json"
-                        },
+                        }),
                         body: JSON.stringify({
                             direccion: direccion,
                             departamento: departamento,

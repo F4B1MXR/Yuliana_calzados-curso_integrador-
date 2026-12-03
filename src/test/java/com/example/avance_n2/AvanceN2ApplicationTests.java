@@ -7,11 +7,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -71,5 +79,42 @@ class AvanceN2ApplicationTests {
 		mockMvc.perform(get("/login"))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("href=\"/registro\"")));
+	}
+
+	@Test
+	void vendedorQueIntentaEntrarAAdministracionEsRedirigidoAlInicio()
+			throws Exception {
+		mockMvc.perform(get("/admin").session(sessionForRole("Vendedor")))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/index"));
+	}
+
+	@Test
+	void administradorQueIntentaEntrarAVentasFisicasEsRedirigidoAlInicio()
+			throws Exception {
+		mockMvc.perform(get("/ventas-fisicas")
+				.session(sessionForRole("Administrador")))
+			.andExpect(status().is3xxRedirection())
+			.andExpect(redirectedUrl("/index"));
+	}
+
+	private MockHttpSession sessionForRole(String role) {
+		SecurityContext securityContext =
+			SecurityContextHolder.createEmptyContext();
+		securityContext.setAuthentication(
+			new UsernamePasswordAuthenticationToken(
+				"usuario@ejemplo.com",
+				"password",
+				List.of(new SimpleGrantedAuthority("ROLE_" + role))
+			)
+		);
+
+		MockHttpSession session = new MockHttpSession();
+		session.setAttribute(
+			HttpSessionSecurityContextRepository
+				.SPRING_SECURITY_CONTEXT_KEY,
+			securityContext
+		);
+		return session;
 	}
 }

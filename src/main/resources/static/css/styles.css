@@ -386,6 +386,53 @@ i:hover{
     box-shadow: 0 1.5rem 4rem rgba(29, 23, 20, 0.24);
 }
 
+.toast-carrito-icon {
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    padding: 0;
+}
+
+.toast-container .toast {
+    width: min(350px, calc(100vw - 2rem));
+}
+
+#listaCarrito .btn[data-accion="eliminar"]:hover,
+#listaCarrito .btn[data-accion="eliminar"]:focus-visible {
+    background-color: #b02a37;
+    border-color: #b02a37;
+}
+
+#listaCarritoOffcanvas .btn[data-accion="eliminar"]:hover,
+#listaCarritoOffcanvas .btn[data-accion="eliminar"]:focus-visible {
+    color: #fff;
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+#listaCarrito .btn[data-accion="eliminar"]:hover i,
+#listaCarrito .btn[data-accion="eliminar"]:focus-visible i,
+#listaCarritoOffcanvas .btn[data-accion="eliminar"]:hover i,
+#listaCarritoOffcanvas .btn[data-accion="eliminar"]:focus-visible i {
+    color: #fff;
+}
+
+.offcanvas .btn-carrito-pago {
+    border-color: var(--dorado);
+    background-color: var(--dorado);
+    color: var(--cafe-oscuro);
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.offcanvas .btn-carrito-pago:hover,
+.offcanvas .btn-carrito-pago:focus-visible {
+    border-color: #b58f50;
+    background-color: #b58f50;
+    color: var(--cafe-oscuro);
+    box-shadow: 0 0 0 0.2rem rgba(201, 168, 106, 0.28);
+}
+
 .detalle-producto-modal-header {
     min-height: 64px;
     padding: 1.15rem 1.5rem 0.75rem;
@@ -464,6 +511,57 @@ i:hover{
     font-size: 0.92rem;
 }
 
+.detalle-aviso-color {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 56px;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #e6d8c8;
+    border-radius: 0.7rem;
+    background-color: #f4ede4;
+    color: #71655c;
+    font-size: 0.78rem;
+    line-height: 1.2;
+}
+
+.detalle-color-opciones {
+    display: grid;
+    grid-template-rows: 56px;
+    height: 56px;
+}
+
+.detalle-aviso-color,
+#opcionesColor {
+    grid-area: 1 / 1;
+}
+
+#opcionesColor {
+    align-self: start;
+}
+
+.detalle-aviso-color i {
+    flex-shrink: 0;
+    padding: 0;
+    color: var(--cafe);
+    font-size: 1rem;
+}
+
+#opcionesColor:empty {
+    display: none;
+}
+
+#errorTalla {
+    display: block;
+    min-height: 1.25rem;
+    margin-top: 0.25rem;
+    visibility: hidden;
+}
+
+#errorTalla.d-block {
+    visibility: visible;
+}
+
 .detalle-opciones-variacion {
     height: 44px;
     overflow-x: auto;
@@ -522,12 +620,11 @@ i:hover{
     color: var(--cafe-oscuro);
     font-weight: 600;
     transition: background-color 0.18s ease, border-color 0.18s ease,
-        color 0.18s ease, transform 0.18s ease;
+        color 0.18s ease;
 }
 
 .variant-choice:hover,
 .variant-choice:focus-visible {
-    transform: translateY(-1px);
     background-color: #f0e9df;
     border-color: var(--cafe);
     color: var(--cafe-oscuro);
