@@ -12,7 +12,7 @@ import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/carrito")
+@RequestMapping("/api/carrito/{idUsuario}")
 public class CarritoApiController {
 
     private final CarritoService carritoService;
@@ -22,7 +22,7 @@ public class CarritoApiController {
     }
 
     // Consultar los productos del carrito
-    @GetMapping("/{idUsuario}")
+    @GetMapping
     public List<Map<String, Object>> listar(
             @PathVariable Integer idUsuario) {
 
@@ -63,7 +63,7 @@ public class CarritoApiController {
     }
 
     // Agregar un producto al carrito
-    @PostMapping("/{idUsuario}/productos")
+    @PostMapping("/productos")
     public Map<String, Object> agregar(
             @PathVariable Integer idUsuario,
             @RequestBody SolicitudProducto solicitud) {
@@ -83,13 +83,13 @@ public class CarritoApiController {
     }
 
     // Consultar el total del carrito
-    @GetMapping("/{idUsuario}/total")
+    @GetMapping("/total")
     public BigDecimal total(@PathVariable Integer idUsuario) {
         return carritoService.calcularTotal(idUsuario);
     }
 
     // Actualizar la cantidad de un producto
-    @PutMapping("/{idUsuario}/productos/{idDetalle}")
+    @PutMapping("/productos/{idDetalle}")
     public Map<String, String> actualizar(
             @PathVariable Integer idUsuario,
             @PathVariable Integer idDetalle,
@@ -103,7 +103,7 @@ public class CarritoApiController {
     }
 
     // Eliminar un producto del carrito
-    @DeleteMapping("/{idUsuario}/productos/{idDetalle}")
+    @DeleteMapping("/productos/{idDetalle}")
     public Map<String, String> eliminar(
             @PathVariable Integer idUsuario,
             @PathVariable Integer idDetalle) {

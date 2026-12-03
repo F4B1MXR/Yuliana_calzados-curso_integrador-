@@ -657,6 +657,10 @@ i:hover{
     background-color: var(--cafe);
 }
 
+.detalle-agregar-btn:hover:not(:disabled) i {
+    color: #fff;
+}
+
 .detalle-agregar-btn:disabled {
     background-color: #a99a8d;
     opacity: 0.72;

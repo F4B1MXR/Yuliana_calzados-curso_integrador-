@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Formulario de usuario | Yuliana Calzados</title>
+    <title>Editar usuario | Yuliana Calzados</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -22,7 +22,7 @@
 
         <div class="admin-main">
 
-            <div th:replace="~{fragmentos/admin-topbar :: topbar('Usuarios', 'Registrar o editar usuario')}"></div>
+            <div th:replace="~{fragmentos/admin-topbar :: topbar('Usuarios', 'Editar cuenta y perfil')}"></div>
 
             <main class="admin-content">
 
@@ -36,58 +36,42 @@
                 <div class="mb-4">
                     <p class="admin-eyebrow text-uppercase small mb-2">ADMINISTRACIÓN</p>
                     <h1 class="h3 fw-bold mb-1"
-                        th:text="${usuario.idUsuario == null ? 'Nuevo usuario' : 'Editar usuario'}">
-                        Nuevo usuario
+                        th:text="${usuario.tipoPerfil == 'Cliente' ? 'Editar cliente' : usuario.tipoPerfil == 'Trabajador' ? 'Editar trabajador' : 'Editar usuario'}">
+                        Editar usuario
                     </h1>
                     <p class="text-secondary mb-0">
-                        Completa la información de acceso y el estado de la cuenta.
+                        Actualiza los datos de acceso y del perfil asociado.
                     </p>
                 </div>
 
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-4 p-lg-5">
-
-                        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                            <span class="stat-icon stat-icon-brown">
-                                <i class="bi bi-person-gear"></i>
-                            </span>
-                            <div>
-                                <h2 class="h5 fw-bold mb-1">Información del usuario</h2>
-                                <p class="text-secondary small mb-0">Completa los datos para guardar la cuenta.</p>
-                            </div>
-                        </div>
-
                         <form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
-
                             <input type="hidden" th:field="*{idUsuario}">
 
+                            <h2 class="h5 fw-bold mb-3">Datos de acceso</h2>
                             <div class="row g-4">
                                 <div class="col-12">
                                     <label class="form-label fw-semibold" for="correoUsu">
                                         Correo electrónico <span class="text-danger">*</span>
                                     </label>
-                                    <input type="email"
-                                           id="correoUsu"
-                                           th:field="*{correoUsu}"
-                                           class="form-control"
-                                           placeholder="nombre@ejemplo.com"
-                                           autocomplete="email"
-                                           required>
+                                    <input type="email" id="correoUsu" th:field="*{correoUsu}"
+                                           class="form-control" autocomplete="email" required
+                                           th:classappend="${#fields.hasErrors('correoUsu')} ? 'is-invalid'">
                                     <div class="text-danger small mt-1" th:errors="*{correoUsu}"></div>
                                 </div>
 
                                 <div class="col-12 col-md-6">
                                     <label class="form-label fw-semibold" for="contrasenaUsu">
-                                        Contraseña <span class="text-danger">*</span>
+                                        Contraseña
                                     </label>
-                                    <input type="password"
-                                           id="contrasenaUsu"
-                                           th:field="*{contrasenaUsu}"
-                                           class="form-control"
-                                           minlength="8"
+                                    <input type="password" id="contrasenaUsu" name="contrasenaUsu"
+                                           class="form-control" minlength="8" maxlength="255"
                                            autocomplete="new-password"
-                                           required>
-                                    <div class="form-text">Debe tener al menos 8 caracteres.</div>
+                                           th:classappend="${#fields.hasErrors('contrasenaUsu')} ? 'is-invalid'">
+                                    <div class="form-text">
+                                        Deja este campo vacío para conservar la contraseña actual.
+                                    </div>
                                     <div class="text-danger small mt-1" th:errors="*{contrasenaUsu}"></div>
                                 </div>
 
@@ -95,23 +79,80 @@
                                     <label class="form-label fw-semibold" for="estadoUsu">
                                         Estado <span class="text-danger">*</span>
                                     </label>
-                                    <select id="estadoUsu" th:field="*{estadoUsu}" class="form-select" required>
+                                    <select id="estadoUsu" th:field="*{estadoUsu}"
+                                            class="form-select" required>
                                         <option value="Activo">Activo</option>
                                         <option value="Inactivo">Inactivo</option>
                                     </select>
+                                    <div class="text-danger small mt-1" th:errors="*{estadoUsu}"></div>
                                 </div>
                             </div>
 
-                            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-4 border-top">
-                                <a th:href="@{/usuarios}" class="btn btn-outline-secondary">
-                                    Cancelar
-                                </a>
-                                <button type="submit" class="btn btn-dark">
-                                    <i class="bi bi-check-lg me-1"></i>
-                                    Guardar usuario
-                                </button>
+                            <div th:if="${usuario.tipoPerfil == 'Cliente' or usuario.tipoPerfil == 'Trabajador'}">
+                                <hr class="my-4">
+                                <h2 class="h5 fw-bold mb-3"
+                                    th:text="${usuario.tipoPerfil == 'Cliente' ? 'Datos del cliente' : 'Datos del trabajador'}">
+                                    Datos del perfil
+                                </h2>
+
+                                <div class="row g-4">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold" for="nombre">
+                                            Nombre <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" id="nombre" th:field="*{nombre}"
+                                               class="form-control" maxlength="100" required
+                                               th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                                        <div class="text-danger small mt-1" th:errors="*{nombre}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold" for="apellido">
+                                            Apellido <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" id="apellido" th:field="*{apellido}"
+                                               class="form-control" maxlength="100" required
+                                               th:classappend="${#fields.hasErrors('apellido')} ? 'is-invalid'">
+                                        <div class="text-danger small mt-1" th:errors="*{apellido}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label fw-semibold" for="telefono">
+                                            Teléfono <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="tel" id="telefono" th:field="*{telefono}"
+                                               class="form-control" maxlength="9" required
+                                               th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                                        <div class="text-danger small mt-1" th:errors="*{telefono}"></div>
+                                    </div>
+
+                                    <div class="col-12 col-md-6"
+                                         th:if="${usuario.tipoPerfil == 'Trabajador'}">
+                                        <label class="form-label fw-semibold" for="cargo">
+                                            Cargo <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="cargo" th:field="*{cargo}" class="form-select" required>
+                                            <option value="">Selecciona un cargo</option>
+                                            <option value="Vendedor">Vendedor</option>
+                                            <option value="Administrador">Administrador</option>
+                                        </select>
+                                        <div class="text-danger small mt-1" th:errors="*{cargo}"></div>
+                                    </div>
+                                </div>
                             </div>
 
+                            <div class="alert alert-info mt-4 mb-0"
+                                 th:if="${usuario.tipoPerfil == 'Sin perfil'}">
+                                Esta cuenta no tiene un perfil de cliente o trabajador asociado.
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-4 border-top">
+                                <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cancelar</a>
+                                <button type="submit" class="btn btn-dark">
+                                    <i class="bi bi-check-lg me-1"></i>
+                                    Guardar cambios
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>

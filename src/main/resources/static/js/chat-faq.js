@@ -1,7 +1,9 @@
 (function () {
   const script = document.currentScript;
 
-  if (!script || document.querySelector(".chat-faq-widget")) {
+  if (!script || document.querySelector(".chat-faq-widget")
+      || document.body.classList.contains("admin-body")
+      || document.querySelector(".admin-sidebar")) {
     return;
   }
 
