@@ -59,7 +59,9 @@
 
                         <form th:action="@{/variaciones/guardar}"
                               th:object="${variacion}"
-                              method="post">
+                              method="post"
+                              data-custom-validation
+                              novalidate>
 
                             <input type="hidden" th:field="*{idVariacion}">
 
@@ -71,7 +73,8 @@
                                     <select id="idProducto"
                                             name="idProducto"
                                             class="form-select"
-                                            required>
+                                            required
+                                            data-validation-required="Selecciona el producto al que pertenece esta variación.">
                                         <option value="">Selecciona un modelo</option>
                                         <option th:each="producto : ${productos}"
                                                 th:value="${producto.idProducto}"
@@ -96,7 +99,8 @@
                                            class="form-control"
                                            placeholder="Ej. 37"
                                            maxlength="10"
-                                           required>
+                                           required
+                                           data-validation-required="Escribe la talla de la variación.">
                                     <div class="text-danger small mt-1"
                                          th:if="${#fields.hasErrors('talla')}"
                                          th:errors="*{talla}">
@@ -113,7 +117,8 @@
                                            class="form-control"
                                            placeholder="Ej. Negro, beige o marrón"
                                            maxlength="50"
-                                           required>
+                                           required
+                                           data-validation-required="Escribe el color de la variación.">
                                     <div class="text-danger small mt-1"
                                          th:if="${#fields.hasErrors('colorPv')}"
                                          th:errors="*{colorPv}">
@@ -129,7 +134,8 @@
                                            th:field="*{stock}"
                                            class="form-control"
                                            min="0"
-                                           required>
+                                           required
+                                           data-validation-required="Ingresa la cantidad disponible en stock.">
                                     <div class="form-text">Ingresa la cantidad de unidades disponibles.</div>
                                     <div class="text-danger small mt-1"
                                          th:if="${#fields.hasErrors('stock')}"
@@ -157,6 +163,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/admin-form-validation.js}" defer></script>
 
 </body>
 </html>

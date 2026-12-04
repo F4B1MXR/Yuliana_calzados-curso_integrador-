@@ -48,11 +48,67 @@
                             aria-label="Cerrar"></button>
                 </div>
 
+                <div class="card border-0 shadow-sm mb-4" id="filtrosTablaUsuarios"
+                     th:if="${!#lists.isEmpty(usuarios)}">
+                    <div class="card-body">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <label for="buscarUsuario" class="form-label fw-semibold">
+                                    Buscar usuario
+                                </label>
+                                <input type="search" id="buscarUsuario" class="form-control"
+                                       data-table-search
+                                       placeholder="Correo o perfil...">
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-3">
+                                <label for="filtroPerfilUsuario" class="form-label fw-semibold">
+                                    Perfil o cargo
+                                </label>
+                                <select id="filtroPerfilUsuario" class="form-select"
+                                        data-table-filter="role">
+                                    <option value="">Todos los perfiles</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-2">
+                                <label for="filtroEstadoUsuario" class="form-label fw-semibold">
+                                    Estado
+                                </label>
+                                <select id="filtroEstadoUsuario" class="form-select"
+                                        data-table-filter="state">
+                                    <option value="">Todos los estados</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 col-xl-1">
+                                <label for="cantidadUsuariosPagina" class="form-label fw-semibold">
+                                    Filas
+                                </label>
+                                <select id="cantidadUsuariosPagina" class="form-select"
+                                        data-table-page-size>
+                                    <option value="10" selected>10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="-1">Todas</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6 col-xl-2">
+                                <button type="button" class="btn btn-outline-secondary w-100"
+                                        data-table-clear>
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Limpiar filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="card border-0 shadow-sm">
                     <div class="card-body p-0">
 
                         <div class="table-responsive" th:if="${!#lists.isEmpty(usuarios)}">
-                            <table class="table table-hover align-middle mb-0">
+                            <table class="table table-hover align-middle mb-0"
+                                   data-client-side-table
+                                   data-controls-id="filtrosTablaUsuarios"
+                                   data-footer-id="paginacionTablaUsuarios">
                                 <thead class="table-dark">
                                     <tr>
                                         <th>ID</th>
@@ -64,7 +120,8 @@
                                 </thead>
 
                                 <tbody>
-                                    <tr th:each="u : ${usuarios}">
+                                    <tr th:each="u : ${usuarios}" data-table-row
+                                        th:attr="data-search=|${u.correoUsu} ${u.trabajador != null ? u.trabajador.cargoTra : (u.cliente != null ? 'Cliente' : 'Sin perfil')} ${u.estadoUsu}|, data-filter-role=${u.trabajador != null ? u.trabajador.cargoTra : (u.cliente != null ? 'Cliente' : 'Sin perfil')}, data-filter-state=${u.estadoUsu}">
                                         <td th:text="${u.idUsuario}">1</td>
                                         <td class="fw-semibold" th:text="${u.correoUsu}">
                                             usuario@ejemplo.com
@@ -103,6 +160,16 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between
+                                    align-items-md-center gap-3 p-3 border-top"
+                             id="paginacionTablaUsuarios"
+                             th:if="${!#lists.isEmpty(usuarios)}">
+                            <span class="small text-secondary" data-table-summary aria-live="polite"></span>
+                            <nav class="admin-table-pagination" aria-label="Paginación de usuarios"
+                                 data-table-pagination>
+                                <ul class="pagination pagination-sm mb-0"></ul>
+                            </nav>
                         </div>
 
                         <div class="text-center py-5" th:if="${#lists.isEmpty(usuarios)}">
@@ -177,6 +244,7 @@
                 }
             });
     </script>
+    <script th:src="@{/js/admin-data-table.js}" defer></script>
 
 </body>
 

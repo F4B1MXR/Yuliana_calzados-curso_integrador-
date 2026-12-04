@@ -60,7 +60,9 @@
                         <form th:action="@{/productos/guardar}"
                               th:object="${producto}"
                               method="post"
-                              enctype="multipart/form-data">
+                              enctype="multipart/form-data"
+                              data-custom-validation
+                              novalidate>
 
                             <input type="hidden" th:field="*{idProducto}">
 
@@ -75,7 +77,8 @@
                                            class="form-control"
                                            placeholder="Ej. Tacón elegante"
                                            maxlength="50"
-                                           required>
+                                           required
+                                           data-validation-required="Escribe el modelo del producto.">
                                     <div class="text-danger small mt-1" th:errors="*{modeloProd}"></div>
                                 </div>
 
@@ -124,7 +127,8 @@
                                                min="0.01"
                                                step="0.01"
                                                placeholder="0.00"
-                                               required>
+                                               required
+                                               data-validation-required="Ingresa el precio del producto.">
                                     </div>
                                     <div class="text-danger small mt-1" th:errors="*{precioProd}"></div>
                                 </div>
@@ -136,7 +140,8 @@
                                     <select id="categoria"
                                             th:field="*{categoria.idCategoria}"
                                             class="form-select"
-                                            required>
+                                            required
+                                            data-validation-required="Selecciona una categoría para el producto.">
                                         <option value="">Selecciona una categoría</option>
                                         <option th:each="cat : ${categorias}"
                                                 th:value="${cat.idCategoria}"
@@ -153,7 +158,8 @@
                                     <label for="estadoProd" class="form-label fw-semibold">
                                         Estado <span class="text-danger">*</span>
                                     </label>
-                                    <select id="estadoProd" th:field="*{estadoProd}" class="form-select" required>
+                                    <select id="estadoProd" th:field="*{estadoProd}" class="form-select" required
+                                            data-validation-required="Selecciona el estado del producto.">
                                         <option value="Activo">Activo</option>
                                         <option value="Descontinuado">Descontinuado</option>
                                     </select>
@@ -179,6 +185,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/admin-form-validation.js}" defer></script>
 
 </body>
 

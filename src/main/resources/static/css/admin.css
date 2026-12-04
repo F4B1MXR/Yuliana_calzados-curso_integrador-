@@ -529,6 +529,39 @@
     color: #fff;
 }
 
+.admin-delete-modal {
+    border-radius: 1rem;
+}
+
+.admin-delete-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: #F8D7DA;
+    color: #B02A37;
+}
+
+.admin-delete-icon i {
+    font-size: 1.6rem;
+}
+
+.admin-table-pagination .page-link {
+    color: #5C4335;
+}
+
+.admin-table-pagination .page-item.active .page-link {
+    border-color: #5C4335;
+    background-color: #5C4335;
+    color: #FFFFFF;
+}
+
+.admin-table-pagination .page-link:focus {
+    box-shadow: 0 0 0 0.2rem rgba(92, 67, 53, 0.2);
+}
+
 @media (min-width: 992px) {
     .admin-sidebar {
         position: sticky;
