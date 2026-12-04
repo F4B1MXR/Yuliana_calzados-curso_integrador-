@@ -224,6 +224,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 };
             });
 
+        const avisoUltimasUnidades =
+            document.getElementById("avisoUltimasUnidades");
+        const stockTotal = productoSeleccionado.variaciones.reduce(
+            function (total, variacion) {
+                return total + variacion.stock;
+            },
+            0
+        );
+        if (avisoUltimasUnidades) {
+            avisoUltimasUnidades.classList.toggle(
+                "d-none",
+                stockTotal === 0 || stockTotal >= 5
+            );
+        }
+
         selectTalla.replaceChildren();
         agregarOpcion(selectTalla, "", "Elige una talla", true);
         const tallas = Array.from(new Set(productoSeleccionado.variaciones.map(function (variacion) {

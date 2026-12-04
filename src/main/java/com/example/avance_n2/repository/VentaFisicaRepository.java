@@ -12,4 +12,10 @@ public interface VentaFisicaRepository
     List<VentaFisica> findByFechaVentFisGreaterThanEqualAndFechaVentFisLessThan(
             LocalDateTime desde,
             LocalDateTime hasta);
+
+    List<VentaFisica> findByCaja_IdCajaAndFechaVentFisGreaterThanEqualAndFechaVentFisLessThanAndEstadoPagoFis(
+            Integer idCaja,
+            LocalDateTime desde,
+            LocalDateTime hasta,
+            String estadoPagoFis);
 }

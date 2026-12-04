@@ -50,7 +50,6 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Fecha</th>
-                                        <th>Cliente</th>
                                         <th>Vendedor</th>
                                         <th class="text-center">Caja</th>
                                         <th>Método de pago</th>
@@ -69,16 +68,6 @@
                                             ? #temporals.format(venta.fechaVentFis, 'dd/MM/yyyy HH:mm')
                                             : 'Sin fecha'}">
                                             01/01/2026 10:00
-                                        </td>
-
-                                        <td>
-                                            <span th:if="${venta.cliente == null}">
-                                                Cliente ocasional
-                                            </span>
-                                            <span th:unless="${venta.cliente == null}"
-                                                  th:text="${venta.cliente.nombreCli + ' ' + venta.cliente.apellidoCli}">
-                                                Nombre del cliente
-                                            </span>
                                         </td>
 
                                         <td th:text="${venta.vendedor.nombreTra + ' ' + venta.vendedor.apellidoTra}">

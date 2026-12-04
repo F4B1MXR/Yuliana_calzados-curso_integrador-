@@ -455,6 +455,30 @@ i:hover{
     background: linear-gradient(145deg, #eee4d8, #d8c6b5);
 }
 
+.aviso-ultimas-unidades {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid rgba(146, 76, 20, 0.16);
+    border-radius: 999px;
+    background: #fff4dc;
+    color: #924c14;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(29, 23, 20, 0.12);
+}
+
+.aviso-ultimas-unidades i {
+    padding: 0;
+    font-size: 0.85rem;
+}
+
 .detalle-producto-imagen img {
     display: block;
     width: 100%;
