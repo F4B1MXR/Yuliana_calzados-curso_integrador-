@@ -69,6 +69,13 @@ public class AdminController {
         model.addAttribute("totalProductos", productoRepository.count());
         model.addAttribute("totalCategorias", categoriaRepository.count());
         model.addAttribute("totalUsuarios", usuarioRepository.count());
+        model.addAttribute(
+                "pedidosPendientes",
+                ventaWebRepository
+                        .findTop5ByEstadoVentWebInOrderByFechaVentWebAsc(
+                                List.of("Pendiente", "En preparación")
+                        )
+        );
 
         LocalDate hoy = LocalDate.now();
         LocalDate desde = hoy.minusDays(6);

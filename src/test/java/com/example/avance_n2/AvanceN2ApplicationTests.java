@@ -1,12 +1,16 @@
 package com.example.avance_n2;
 
 import com.example.avance_n2.models.SesionUsuario;
+import com.example.avance_n2.models.Carrito;
 import com.example.avance_n2.models.Cliente;
 import com.example.avance_n2.models.Trabajador;
 import com.example.avance_n2.models.Usuario;
+import com.example.avance_n2.models.VentaWeb;
+import com.example.avance_n2.repository.CarritoRepository;
 import com.example.avance_n2.repository.ClienteRepository;
 import com.example.avance_n2.repository.TrabajadorRepository;
 import com.example.avance_n2.repository.UsuarioRepository;
+import com.example.avance_n2.repository.VentaWebRepository;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +25,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -47,6 +53,12 @@ class AvanceN2ApplicationTests {
 
 	@Autowired
 	private TrabajadorRepository trabajadorRepository;
+
+	@Autowired
+	private CarritoRepository carritoRepository;
+
+	@Autowired
+	private VentaWebRepository ventaWebRepository;
 
 	@Test
 	void contextLoads() {
@@ -131,6 +143,79 @@ class AvanceN2ApplicationTests {
 			.andExpect(content().string(not(containsString("confirm("))))
 			.andExpect(content().string(not(
 				containsString("/js/chat-faq.js")
+			)));
+	}
+
+	@Test
+	@Transactional
+	void profilePaginatesSixOrdersAndKeepsTheOrdersTab() throws Exception {
+		Usuario usuario = new Usuario();
+		String correo = UUID.randomUUID() + "@ejemplo.com";
+		usuario.setCorreoUsu(correo);
+		usuario.setContrasenaUsu("Clave123");
+		usuario.setEstadoUsu(Usuario.EstadoUsuario.Activo);
+		usuarioRepository.saveAndFlush(usuario);
+
+		Cliente cliente = new Cliente();
+		cliente.setUsuario(usuario);
+		cliente.setNombreCli("Cliente");
+		cliente.setApellidoCli("Prueba");
+		clienteRepository.saveAndFlush(cliente);
+
+		LocalDateTime fechaBase = LocalDateTime.now();
+		Integer primerPedidoId = null;
+		Integer ultimoPedidoId = null;
+		for (int indice = 0; indice < 6; indice++) {
+			Carrito carrito = new Carrito();
+			carrito.setUsuario(usuario);
+			carrito.setEstadoCarrito(Carrito.EstadoCarrito.Finalizado);
+			carritoRepository.saveAndFlush(carrito);
+
+			VentaWeb pedido = new VentaWeb();
+			pedido.setCarrito(carrito);
+			pedido.setFechaVentWeb(fechaBase.plusMinutes(indice));
+			pedido.setDireccionEnvioWeb("Dirección de prueba");
+			pedido.setMetodoPagoWeb("Tarjeta");
+			pedido.setEstadoPagoWeb("Pendiente");
+			pedido.setEstadoVentWeb("Pendiente");
+			pedido.setTotalVentWeb(new BigDecimal("100.00"));
+			ventaWebRepository.saveAndFlush(pedido);
+			if (indice == 0) {
+				primerPedidoId = pedido.getIdVentaWeb();
+			}
+			if (indice == 5) {
+				ultimoPedidoId = pedido.getIdVentaWeb();
+			}
+		}
+
+		MockHttpSession session = sessionForRole("Cliente");
+		session.setAttribute(
+			"usuarioSesion",
+			new SesionUsuario(
+				usuario.getIdUsuario(),
+				correo,
+				"Cliente Prueba",
+				"Cliente"
+			)
+		);
+
+		mockMvc.perform(get("/mi-perfil").session(session))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Página 1 de 2")))
+			.andExpect(content().string(containsString(
+				"#YUL-" + ultimoPedidoId
+			)))
+			.andExpect(content().string(containsString(
+				"href=\"/mi-perfil?pagina=1\""
+			)));
+
+		mockMvc.perform(get("/mi-perfil")
+				.param("pagina", "1")
+				.session(session))
+			.andExpect(status().isOk())
+			.andExpect(content().string(containsString("Página 2 de 2")))
+			.andExpect(content().string(containsString(
+				"#YUL-" + primerPedidoId
 			)));
 	}
 

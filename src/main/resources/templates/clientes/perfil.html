@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi perfil | Yuliana Calzados</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/perfil.css}">
+</head>
+
+<body>
+
+    <nav th:replace="~{fragmentos/navbar :: nbar}"></nav>
+
+    <main class="perfil-page container py-4 py-lg-5">
+        <header class="perfil-hero">
+            <div class="perfil-hero__copy">
+                <p class="perfil-eyebrow">ESPACIO PERSONAL</p>
+                <h1>Mi perfil</h1>
+                <p>Administra tus datos y consulta el estado de tus compras.</p>
+            </div>
+            <div class="perfil-hero__identity">
+                <span class="perfil-avatar"
+                      th:text="${usuarioSesion.inicial}">C</span>
+                <div>
+                    <strong th:text="${usuarioSesion.nombre}">Cliente</strong>
+                    <span>Cuenta cliente</span>
+                </div>
+            </div>
+        </header>
+
+        <div th:if="${mensajePerfil}"
+             class="alert alert-success perfil-alert"
+             role="status"
+             th:text="${mensajePerfil}">
+        </div>
+
+        <ul class="nav perfil-tabs" id="perfil-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link perfil-tab active"
+                        id="mis-datos-tab"
+                        data-bs-target="#mis-datos"
+                        type="button"
+                        role="tab"
+                        aria-controls="mis-datos"
+                        aria-selected="true">
+                    <i class="bi bi-person-vcard"></i>
+                    Mis datos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link perfil-tab"
+                        id="mis-pedidos-tab"
+                        data-bs-target="#mis-pedidos"
+                        type="button"
+                        role="tab"
+                        aria-controls="mis-pedidos"
+                        aria-selected="false">
+                    <i class="bi bi-bag-check"></i>
+                    Mis pedidos
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content perfil-tab-content">
+            <div class="tab-pane fade show active"
+                 id="mis-datos"
+                 role="tabpanel"
+                 aria-labelledby="mis-datos-tab"
+                 tabindex="0">
+                <section class="perfil-panel" aria-labelledby="perfil-form-title">
+            <div class="perfil-panel__heading">
+                <div class="perfil-section-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+                <div>
+                    <h2 id="perfil-form-title">Información personal</h2>
+                    <p>Los campos con * son obligatorios.</p>
+                </div>
+                <span class="perfil-account-status"
+                      th:classappend="${estadoCuenta.name() == 'Activo'}
+                          ? 'perfil-account-status--active'
+                          : 'perfil-account-status--inactive'">
+                    <span class="perfil-account-status__dot"></span>
+                    <span th:text="${estadoCuenta}">Activo</span>
+                </span>
+            </div>
+
+            <form th:action="@{/mi-perfil}"
+                  th:object="${perfil}"
+                  method="post"
+                  class="perfil-form">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="correoUsu" class="form-label">
+                            Correo electrónico <span>*</span>
+                        </label>
+                        <input id="correoUsu"
+                               type="email"
+                               th:field="*{correoUsu}"
+                               class="form-control"
+                               maxlength="100"
+                               autocomplete="email"
+                               required
+                               th:classappend="${#fields.hasErrors('correoUsu')}
+                                   ? 'is-invalid' : ''">
+                        <div class="invalid-feedback d-block"
+                             th:if="${#fields.hasErrors('correoUsu')}"
+                             th:errors="*{correoUsu}">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="nombre" class="form-label">
+                            Nombre <span>*</span>
+                        </label>
+                        <input id="nombre"
+                               type="text"
+                               th:field="*{nombre}"
+                               class="form-control"
+                               maxlength="100"
+                               autocomplete="given-name"
+                               required
+                               th:classappend="${#fields.hasErrors('nombre')}
+                                   ? 'is-invalid' : ''">
+                        <div class="invalid-feedback d-block"
+                             th:if="${#fields.hasErrors('nombre')}"
+                             th:errors="*{nombre}">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="apellido" class="form-label">Apellido</label>
+                        <input id="apellido"
+                               type="text"
+                               th:field="*{apellido}"
+                               class="form-control"
+                               maxlength="100"
+                               autocomplete="family-name"
+                               th:classappend="${#fields.hasErrors('apellido')}
+                                   ? 'is-invalid' : ''">
+                        <div class="invalid-feedback d-block"
+                             th:if="${#fields.hasErrors('apellido')}"
+                             th:errors="*{apellido}">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input id="telefono"
+                               type="tel"
+                               th:field="*{telefono}"
+                               class="form-control"
+                               maxlength="9"
+                               pattern="[0-9]{9}"
+                               placeholder="987654321"
+                               autocomplete="tel"
+                               th:classappend="${#fields.hasErrors('telefono')}
+                                   ? 'is-invalid' : ''">
+                        <div class="form-text">Ingresa un número de 9 dígitos.</div>
+                        <div class="invalid-feedback d-block"
+                             th:if="${#fields.hasErrors('telefono')}"
+                             th:errors="*{telefono}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="perfil-password-section">
+                    <div class="perfil-password-section__heading">
+                        <h3>Cambiar contraseña</h3>
+                        <p>
+                            Deja estos campos vacíos si no deseas cambiarla.
+                            La nueva contraseña debe tener al menos 8 caracteres,
+                            una mayúscula y un número.
+                        </p>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="contrasenaActual" class="form-label">
+                                Contraseña actual
+                            </label>
+                            <div class="input-group">
+                                <input id="contrasenaActual"
+                                       name="contrasenaActual"
+                                       type="password"
+                                       class="form-control"
+                                       maxlength="72"
+                                       autocomplete="current-password"
+                                       th:classappend="${#fields.hasErrors('contrasenaActual')}
+                                           ? 'is-invalid' : ''">
+                                <button class="btn btn-outline-secondary btn-toggle-password"
+                                        type="button"
+                                        data-target="contrasenaActual"
+                                        aria-label="Mostrar contraseña actual"
+                                        aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback d-block"
+                                 th:if="${#fields.hasErrors('contrasenaActual')}"
+                                 th:errors="*{contrasenaActual}">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="contrasenaNueva" class="form-label">
+                                Nueva contraseña
+                            </label>
+                            <div class="input-group">
+                                <input id="contrasenaNueva"
+                                       name="contrasenaNueva"
+                                       type="password"
+                                       class="form-control"
+                                       minlength="8"
+                                       maxlength="72"
+                                       autocomplete="new-password"
+                                       th:classappend="${#fields.hasErrors('contrasenaNueva')}
+                                           ? 'is-invalid' : ''">
+                                <button class="btn btn-outline-secondary btn-toggle-password"
+                                        type="button"
+                                        data-target="contrasenaNueva"
+                                        aria-label="Mostrar nueva contraseña"
+                                        aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback d-block"
+                                 th:if="${#fields.hasErrors('contrasenaNueva')}"
+                                 th:errors="*{contrasenaNueva}">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="confirmarContrasena" class="form-label">
+                                Confirmar nueva contraseña
+                            </label>
+                            <div class="input-group">
+                                <input id="confirmarContrasena"
+                                       name="confirmarContrasena"
+                                       type="password"
+                                       class="form-control"
+                                       minlength="8"
+                                       maxlength="72"
+                                       autocomplete="new-password"
+                                       th:classappend="${#fields.hasErrors('confirmarContrasena')}
+                                           ? 'is-invalid' : ''">
+                                <button class="btn btn-outline-secondary btn-toggle-password"
+                                        type="button"
+                                        data-target="confirmarContrasena"
+                                        aria-label="Mostrar confirmación de contraseña"
+                                        aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback d-block"
+                                 th:if="${#fields.hasErrors('confirmarContrasena')}"
+                                 th:errors="*{confirmarContrasena}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="perfil-form__actions">
+                    <button type="reset" class="btn perfil-btn-secondary">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn perfil-btn-primary">
+                        <i class="bi bi-check2 me-1"></i>
+                        Guardar cambios
+                    </button>
+                </div>
+            </form>
+            </section>
+            </div>
+
+            <div class="tab-pane fade"
+             id="mis-pedidos"
+             role="tabpanel"
+             aria-labelledby="mis-pedidos-tab"
+             tabindex="0">
+            <section class="perfil-orders" aria-labelledby="pedidos-title">
+            <div class="perfil-orders__heading">
+                <div>
+                    <p class="perfil-eyebrow">HISTORIAL</p>
+                    <h2 id="pedidos-title">Mis pedidos</h2>
+                    <p>Revisa el estado y los productos de tus compras.</p>
+                </div>
+                <span class="perfil-orders__count"
+                      th:text="|${pedidos.totalElements} pedidos|">0 pedidos</span>
+            </div>
+
+            <div th:if="${pedidos.empty}"
+                 class="perfil-empty-orders">
+                <span class="perfil-empty-orders__icon">
+                    <i class="bi bi-bag"></i>
+                </span>
+                <h3>Aún no tienes pedidos</h3>
+                <p>Cuando realices una compra, podrás consultar aquí su estado y detalle.</p>
+                <a th:href="@{/coleccion}" class="btn perfil-btn-primary">
+                    Explorar colección
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div th:if="${!pedidos.empty}" class="perfil-orders__list">
+                <article class="pedido-card"
+                         th:each="pedido : ${pedidos.content}">
+                    <div class="pedido-card__top">
+                        <div>
+                            <span class="pedido-card__label">Código de pedido</span>
+                            <h3 th:text="|#YUL-${pedido.idVentaWeb}|">#YUL-1001</h3>
+                        </div>
+                        <span class="pedido-status"
+                              th:classappend="${pedido.estadoVentWeb == 'Entregado'}
+                                  ? 'pedido-status--done'
+                                  : (${pedido.estadoVentWeb == 'Cancelado'
+                                      or pedido.estadoVentWeb == 'Anulado'}
+                                      ? 'pedido-status--cancelled'
+                                      : 'pedido-status--progress')"
+                              th:text="${pedido.estadoVentWeb}">
+                            Pendiente
+                        </span>
+                    </div>
+
+                    <div class="pedido-card__summary">
+                        <div>
+                            <span class="pedido-card__label">Fecha</span>
+                            <strong th:text="${#temporals.format(
+                                pedido.fechaVentWeb, 'dd/MM/yyyy HH:mm')}">
+                                01/01/2026 10:00
+                            </strong>
+                        </div>
+                        <div>
+                            <span class="pedido-card__label">Pago</span>
+                            <strong th:text="${pedido.estadoPagoWeb}">Pendiente</strong>
+                        </div>
+                        <div class="pedido-card__total">
+                            <span class="pedido-card__label">Total</span>
+                            <strong th:text="${'S/ '
+                                + #numbers.formatDecimal(pedido.totalVentWeb, 1, 2)}">
+                                S/ 0.00
+                            </strong>
+                        </div>
+                    </div>
+
+                    <details class="pedido-card__details">
+                        <summary>
+                            <span>
+                                <i class="bi bi-receipt me-2"></i>
+                                Ver detalle del pedido
+                            </span>
+                            <span class="pedido-card__item-count">
+                                <span th:text="${#lists.size(detallesPorPedido[pedido.idVentaWeb])}">
+                                    0
+                                </span>
+                                productos
+                            </span>
+                            <i class="bi bi-chevron-down pedido-card__chevron"></i>
+                        </summary>
+
+                        <div class="pedido-items"
+                             th:if="${!#lists.isEmpty(detallesPorPedido[pedido.idVentaWeb])}">
+                            <div class="pedido-item"
+                                 th:each="detalle : ${detallesPorPedido[pedido.idVentaWeb]}">
+                                <div class="pedido-item__product">
+                                    <strong th:text="${detalle.variacion.producto.modeloProd}">
+                                        Modelo
+                                    </strong>
+                                    <span>
+                                        Color:
+                                        <b th:text="${detalle.variacion.colorPv}">Negro</b>
+                                        <span class="pedido-item__separator">·</span>
+                                        Talla:
+                                        <b th:text="${detalle.variacion.talla}">37</b>
+                                    </span>
+                                </div>
+                                <span class="pedido-item__quantity"
+                                      th:text="${'Cant. ' + detalle.cantidad}">
+                                    Cant. 1
+                                </span>
+                                <strong class="pedido-item__subtotal"
+                                        th:text="${'S/ '
+                                            + #numbers.formatDecimal(
+                                                detalle.subtotal, 1, 2)}">
+                                    S/ 0.00
+                                </strong>
+                            </div>
+                        </div>
+                        <p class="pedido-items__empty"
+                           th:if="${#lists.isEmpty(detallesPorPedido[pedido.idVentaWeb])}">
+                            Este pedido no tiene productos disponibles para mostrar.
+                        </p>
+                    </details>
+                </article>
+            </div>
+
+            <nav th:if="${pedidos.totalPages > 0}"
+                 class="perfil-orders-pagination"
+                 aria-label="Paginación de mis pedidos">
+                <a class="perfil-orders-pagination__link"
+                   th:if="${pedidos.hasPrevious()}"
+                   th:href="@{/mi-perfil(pagina=${pedidos.number - 1})}"
+                   aria-label="Ver pedidos anteriores">
+                    <i class="bi bi-chevron-left"></i>
+                    Anterior
+                </a>
+                <span th:unless="${pedidos.hasPrevious()}"
+                      class="perfil-orders-pagination__link is-disabled"
+                      aria-disabled="true">
+                    <i class="bi bi-chevron-left"></i>
+                    Anterior
+                </span>
+                <span class="perfil-orders-pagination__page"
+                      th:text="|Página ${pedidos.number + 1} de ${pedidos.totalPages}|">
+                    Página 1 de 2
+                </span>
+                <a class="perfil-orders-pagination__link"
+                   th:if="${pedidos.hasNext()}"
+                   th:href="@{/mi-perfil(pagina=${pedidos.number + 1})}"
+                   aria-label="Ver más pedidos">
+                    Siguiente
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <span th:unless="${pedidos.hasNext()}"
+                      class="perfil-orders-pagination__link is-disabled"
+                      aria-disabled="true">
+                    Siguiente
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+            </nav>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script>
+        const perfilTabs = Array.from(
+            document.querySelectorAll("#perfil-tabs [role='tab']")
+        );
+        const perfilPanels = Array.from(
+            document.querySelectorAll(".perfil-tab-content > .tab-pane")
+        );
+
+        function activarPestanaPerfil(tab) {
+            const panelSeleccionado = tab.dataset.bsTarget;
+            perfilTabs.forEach((item) => {
+                const activo = item === tab;
+                item.classList.toggle("active", activo);
+                item.setAttribute("aria-selected", String(activo));
+            });
+            perfilPanels.forEach((panel) => {
+                const activo = `#${panel.id}` === panelSeleccionado;
+                panel.classList.toggle("active", activo);
+                panel.classList.toggle("show", activo);
+            });
+        }
+
+        perfilTabs.forEach((tab) => {
+            tab.addEventListener("click", () => activarPestanaPerfil(tab));
+        });
+
+        const pestanaInicial = (
+            window.location.hash === "#mis-pedidos"
+            || new URLSearchParams(window.location.search).has("pagina")
+        )
+            ? document.getElementById("mis-pedidos-tab")
+            : document.getElementById("mis-datos-tab");
+        if (pestanaInicial) {
+            activarPestanaPerfil(pestanaInicial);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,709 @@
+.perfil-page {
+    max-width: 1080px;
+}
+
+.perfil-hero {
+    align-items: center;
+    background: linear-gradient(120deg, #1d1714, #3B2F2A);
+    border-radius: 1.25rem;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    position: relative;
+}
+
+.perfil-hero::after {
+    background: radial-gradient(circle, rgb(201 168 106 / 18%), transparent 68%);
+    content: "";
+    height: 300px;
+    pointer-events: none;
+    position: absolute;
+    right: -80px;
+    top: -150px;
+    width: 300px;
+}
+
+.perfil-hero__copy,
+.perfil-hero__identity {
+    position: relative;
+    z-index: 1;
+}
+
+.perfil-eyebrow {
+    color: #8B6B4F;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    margin: 0 0 0.5rem;
+}
+
+.perfil-hero .perfil-eyebrow {
+    color: #d8bd8f;
+}
+
+.perfil-hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin: 0 0 0.5rem;
+}
+
+.perfil-hero__copy > p:last-child {
+    color: rgb(255 255 255 / 72%);
+    margin: 0;
+}
+
+.perfil-hero__identity {
+    align-items: center;
+    background: rgb(255 255 255 / 9%);
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 1rem;
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.85rem;
+    padding: 0.8rem 1rem;
+}
+
+.perfil-avatar {
+    align-items: center;
+    background: #d8bd8f;
+    border-radius: 50%;
+    color: #1d1714;
+    display: inline-flex;
+    font-size: 1.15rem;
+    font-weight: 700;
+    height: 48px;
+    justify-content: center;
+    width: 48px;
+}
+
+.perfil-hero__identity strong,
+.perfil-hero__identity div > span {
+    display: block;
+}
+
+.perfil-hero__identity strong {
+    font-size: 0.95rem;
+}
+
+.perfil-hero__identity div > span {
+    color: rgb(255 255 255 / 68%);
+    font-size: 0.78rem;
+    margin-top: 0.2rem;
+}
+
+.perfil-alert {
+    border: 0;
+    border-radius: 0.85rem;
+}
+
+.perfil-tabs {
+    background: #fff;
+    border: 1px solid #eee7df;
+    border-radius: 0.9rem;
+    box-shadow: 0 8px 24px rgb(59 47 42 / 5%);
+    display: inline-flex;
+    gap: 0.35rem;
+    margin: 0 0 1.25rem;
+    padding: 0.35rem;
+}
+
+.perfil-tab.nav-link {
+    align-items: center;
+    border: 0;
+    border-radius: 0.65rem;
+    color: #71655c;
+    display: inline-flex;
+    font-size: 0.88rem;
+    font-weight: 600;
+    gap: 0.55rem;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.perfil-tab.nav-link:hover {
+    background: #f6f1ea;
+    color: #3B2F2A;
+}
+
+.perfil-tab.nav-link.active {
+    background: #3B2F2A;
+    color: #fff;
+}
+
+.perfil-tab.nav-link:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgb(139 107 79 / 25%);
+    outline: 0;
+}
+
+.perfil-tab-content > .tab-pane:focus {
+    outline: 0;
+}
+
+.perfil-panel,
+.pedido-card,
+.perfil-empty-orders {
+    background: #fff;
+    border: 1px solid #eee7df;
+    border-radius: 1.1rem;
+    box-shadow: 0 12px 32px rgb(59 47 42 / 5%);
+}
+
+.perfil-panel {
+    overflow: hidden;
+}
+
+.perfil-panel__heading {
+    align-items: center;
+    border-bottom: 1px solid #f0e9df;
+    display: flex;
+    gap: 0.9rem;
+    padding: 1.35rem clamp(1.25rem, 3vw, 2rem);
+}
+
+.perfil-section-icon {
+    align-items: center;
+    background: #f4ede4;
+    border-radius: 0.85rem;
+    color: #8B6B4F;
+    display: inline-flex;
+    flex: 0 0 44px;
+    font-size: 1.15rem;
+    height: 44px;
+    justify-content: center;
+}
+
+.perfil-panel__heading h2,
+.perfil-orders__heading h2 {
+    color: #1d1714;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.perfil-panel__heading p,
+.perfil-orders__heading p {
+    color: #71655c;
+    font-size: 0.88rem;
+    margin: 0.25rem 0 0;
+}
+
+.perfil-account-status {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.78rem;
+    font-weight: 600;
+    gap: 0.45rem;
+    margin-left: auto;
+    padding: 0.4rem 0.7rem;
+}
+
+.perfil-account-status--active {
+    background: #edf6ef;
+    color: #24643a;
+}
+
+.perfil-account-status--inactive {
+    background: #f4ede4;
+    color: #71655c;
+}
+
+.perfil-account-status__dot {
+    background: currentColor;
+    border-radius: 50%;
+    height: 7px;
+    width: 7px;
+}
+
+.perfil-form {
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.perfil-form .form-label {
+    color: #3B2F2A;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+}
+
+.perfil-form .form-label span {
+    color: #a64b3c;
+}
+
+.perfil-form input.form-control {
+    background-color: #fff;
+    border-color: #e4d9ce;
+    border-radius: 0.7rem;
+    min-height: 48px;
+}
+
+.perfil-form input.form-control:focus {
+    border-color: #8B6B4F;
+    box-shadow: 0 0 0 0.2rem rgb(139 107 79 / 15%);
+}
+
+.perfil-form input.form-control.is-invalid {
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+}
+
+.perfil-form .form-text {
+    color: #8b7b6e;
+    font-size: 0.78rem;
+}
+
+.perfil-form .invalid-feedback {
+    font-size: 0.8rem;
+}
+
+.perfil-password-section {
+    border-top: 1px solid #f0e9df;
+    margin-top: 1.5rem;
+    padding-top: 1.35rem;
+}
+
+.perfil-password-section__heading {
+    margin-bottom: 1rem;
+}
+
+.perfil-password-section__heading h3 {
+    color: #3B2F2A;
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 0.35rem;
+}
+
+.perfil-password-section__heading p {
+    color: #71655c;
+    font-size: 0.82rem;
+    margin: 0;
+    max-width: 650px;
+}
+
+.perfil-password-section .btn-toggle-password {
+    background-color: #FFFFFF;
+    border-color: #DEE2E6;
+    color: #6C757D;
+}
+
+.perfil-password-section .btn-toggle-password:hover {
+    background-color: #F8F9FA;
+    color: #1A1A1A;
+}
+
+.perfil-form__actions {
+    border-top: 1px solid #f0e9df;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+}
+
+.perfil-btn-primary,
+.perfil-btn-secondary {
+    border-radius: 0.7rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+}
+
+.perfil-btn-primary {
+    background: #3B2F2A;
+    border: 1px solid #3B2F2A;
+    color: #fff;
+}
+
+.perfil-btn-primary:hover,
+.perfil-btn-primary:focus-visible {
+    background: #1d1714;
+    border-color: #1d1714;
+    color: #fff;
+}
+
+.perfil-btn-secondary {
+    background: #fff;
+    border: 1px solid #d9cbbd;
+    color: #514840;
+}
+
+.perfil-btn-secondary:hover,
+.perfil-btn-secondary:focus-visible {
+    background: #f6f1ea;
+    border-color: #c9b9aa;
+    color: #3B2F2A;
+}
+
+.perfil-orders {
+    margin-top: 2.5rem;
+}
+
+.perfil-orders__heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.perfil-orders__heading h2 {
+    font-size: 1.45rem;
+}
+
+.perfil-orders__count,
+.pedido-card__item-count {
+    background: #f4ede4;
+    border-radius: 999px;
+    color: #5c4939;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.45rem 0.75rem;
+    white-space: nowrap;
+}
+
+.perfil-orders__list {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.perfil-orders-pagination {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.perfil-orders-pagination__link {
+    align-items: center;
+    border: 1px solid #e8dfd6;
+    border-radius: 8px;
+    color: #5c4939;
+    display: inline-flex;
+    font-size: 0.85rem;
+    font-weight: 600;
+    gap: 0.45rem;
+    padding: 0.6rem 0.85rem;
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.perfil-orders-pagination__link:hover,
+.perfil-orders-pagination__link:focus-visible {
+    background: #f6f1ea;
+    border-color: #c9b9aa;
+    color: #3b2f2a;
+}
+
+.perfil-orders-pagination__link.is-disabled {
+    color: #a99c91;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.perfil-orders-pagination__page {
+    color: #71655c;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.pedido-card {
+    overflow: hidden;
+    padding: clamp(1rem, 3vw, 1.35rem);
+}
+
+.pedido-card__top,
+.pedido-card__summary,
+.pedido-card__top > div {
+    align-items: center;
+    display: flex;
+}
+
+.pedido-card__top {
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.pedido-card__top > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.pedido-card__top h3 {
+    color: #1d1714;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0.2rem 0 0;
+}
+
+.pedido-card__label {
+    color: #8b7b6e;
+    display: block;
+    font-size: 0.74rem;
+    margin-bottom: 0.25rem;
+}
+
+.pedido-status {
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    padding: 0.4rem 0.7rem;
+}
+
+.pedido-status--progress {
+    background: #fff4dc;
+    color: #805917;
+}
+
+.pedido-status--done {
+    background: #edf6ef;
+    color: #24643a;
+}
+
+.pedido-status--cancelled {
+    background: #f8eaea;
+    color: #8a3434;
+}
+
+.pedido-card__summary {
+    border-bottom: 1px solid #f0e9df;
+    gap: clamp(1rem, 4vw, 3rem);
+    margin-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.pedido-card__summary strong {
+    color: #3B2F2A;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.pedido-card__total {
+    margin-left: auto;
+    text-align: right;
+}
+
+.pedido-card__total strong {
+    color: #1d1714;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.pedido-card__details {
+    padding-top: 0.9rem;
+}
+
+.pedido-card__details summary {
+    align-items: center;
+    color: #5c4939;
+    cursor: pointer;
+    display: flex;
+    font-size: 0.86rem;
+    font-weight: 600;
+    gap: 0.75rem;
+    list-style: none;
+}
+
+.pedido-card__details summary::-webkit-details-marker {
+    display: none;
+}
+
+.pedido-card__details summary > span:first-child {
+    margin-right: auto;
+}
+
+.pedido-card__chevron {
+    color: #8B6B4F;
+    transition: transform 160ms ease;
+}
+
+.pedido-card__details[open] .pedido-card__chevron {
+    transform: rotate(180deg);
+}
+
+.pedido-items {
+    border-top: 1px solid #f0e9df;
+    margin-top: 0.85rem;
+}
+
+.pedido-item {
+    align-items: center;
+    border-bottom: 1px solid #f4ede4;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding: 0.85rem 0;
+}
+
+.pedido-item:last-child {
+    border-bottom: 0;
+}
+
+.pedido-item__product strong,
+.pedido-item__product span {
+    display: block;
+}
+
+.pedido-item__product strong {
+    color: #3B2F2A;
+    font-size: 0.88rem;
+}
+
+.pedido-item__product span {
+    color: #71655c;
+    font-size: 0.78rem;
+    margin-top: 0.2rem;
+}
+
+.pedido-item__product b {
+    color: #514840;
+    font-weight: 600;
+}
+
+.pedido-item__separator {
+    display: inline !important;
+    margin: 0 0.2rem !important;
+}
+
+.pedido-item__quantity {
+    color: #71655c;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.pedido-item__subtotal {
+    color: #1d1714;
+    font-size: 0.88rem;
+    min-width: 74px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.pedido-items__empty {
+    color: #71655c;
+    font-size: 0.85rem;
+    margin: 0.9rem 0 0;
+}
+
+.perfil-empty-orders {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    padding: 3rem 1.25rem;
+    text-align: center;
+}
+
+.perfil-empty-orders__icon {
+    align-items: center;
+    background: #f4ede4;
+    border-radius: 50%;
+    color: #8B6B4F;
+    display: inline-flex;
+    font-size: 1.4rem;
+    height: 58px;
+    justify-content: center;
+    margin-bottom: 1rem;
+    width: 58px;
+}
+
+.perfil-empty-orders h3 {
+    color: #3B2F2A;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+}
+
+.perfil-empty-orders p {
+    color: #71655c;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+    max-width: 420px;
+}
+
+@media (max-width: 575.98px) {
+    .perfil-tabs {
+        display: flex;
+        width: 100%;
+    }
+
+    .perfil-tab.nav-link {
+        flex: 1;
+    }
+
+    .perfil-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .perfil-hero__identity {
+        width: 100%;
+    }
+
+    .perfil-panel__heading {
+        flex-wrap: wrap;
+    }
+
+    .perfil-account-status {
+        margin-left: auto;
+    }
+
+    .pedido-card__summary {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1rem 1.5rem;
+    }
+
+    .pedido-card__total {
+        margin-left: 0;
+        text-align: left;
+    }
+
+    .pedido-item {
+        align-items: start;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .pedido-item__product {
+        grid-column: 1 / -1;
+    }
+
+    .pedido-item__subtotal {
+        min-width: auto;
+    }
+
+    .pedido-card__details summary {
+        flex-wrap: wrap;
+    }
+
+    .perfil-orders-pagination {
+        gap: 0.55rem;
+        justify-content: space-between;
+    }
+
+    .perfil-orders-pagination__link {
+        font-size: 0.78rem;
+        padding: 0.55rem 0.65rem;
+    }
+
+    .perfil-orders-pagination__page {
+        font-size: 0.78rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perfil-tab.nav-link,
+    .pedido-card__chevron,
+    .perfil-orders-pagination__link {
+        transition: none;
+    }
+}

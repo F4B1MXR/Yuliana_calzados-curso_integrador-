@@ -20,17 +20,30 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Controller
 @RequestMapping("/ventas-web")
 public class VentaWebController {
+
+    private static final List<String> ESTADOS_PEDIDO = List.of(
+            "Pendiente",
+            "En preparación",
+            "Enviado",
+            "Entregado",
+            "Cancelado",
+            "Anulado"
+    );
 
     private final VentaWebRepository ventaWebRepository;
     private final CarritoRepository carritoRepository;
@@ -51,9 +64,69 @@ public class VentaWebController {
 
     // Listar las ventas web
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("ventasWeb", ventaWebRepository.findAll());
+    public String listar(
+            @RequestParam(required = false) String busqueda,
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            Model model) {
+        String termino = busqueda == null
+                ? ""
+                : busqueda.trim().toLowerCase(Locale.ROOT);
+
+        List<VentaWeb> ventas = ventaWebRepository
+                .findAllByOrderByFechaVentWebDesc()
+                .stream()
+                .filter(venta -> estado == null || estado.isBlank()
+                        || estado.equals(venta.getEstadoVentWeb()))
+                .filter(venta -> fecha == null
+                        || (venta.getFechaVentWeb() != null
+                        && fecha.equals(venta.getFechaVentWeb().toLocalDate())))
+                .filter(venta -> coincideBusqueda(venta, termino))
+                .toList();
+
+        model.addAttribute(
+                "ventasWeb",
+                ventas
+        );
+        model.addAttribute("estadosPedido", ESTADOS_PEDIDO);
+        model.addAttribute("busqueda", busqueda == null ? "" : busqueda);
+        model.addAttribute("estadoFiltro", estado == null ? "" : estado);
+        model.addAttribute("fechaFiltro", fecha);
         return "ventas-web/lista";
+    }
+
+    private boolean coincideBusqueda(VentaWeb venta, String termino) {
+        if (termino.isEmpty()) {
+            return true;
+        }
+
+        String terminoPedido = termino.replace("#yul-", "")
+                .replace("#", "")
+                .trim();
+        if (venta.getIdVentaWeb() != null
+                && venta.getIdVentaWeb().toString().contains(terminoPedido)) {
+            return true;
+        }
+
+        if (venta.getCarrito() == null
+                || venta.getCarrito().getUsuario() == null) {
+            return false;
+        }
+
+        var usuario = venta.getCarrito().getUsuario();
+        var cliente = usuario.getCliente();
+        String nombreCliente = cliente == null
+                ? ""
+                : (cliente.getNombreCli() + " "
+                + (cliente.getApellidoCli() == null
+                ? ""
+                : cliente.getApellidoCli())).toLowerCase(Locale.ROOT);
+        String correo = usuario.getCorreoUsu() == null
+                ? ""
+                : usuario.getCorreoUsu().toLowerCase(Locale.ROOT);
+
+        return nombreCliente.contains(termino) || correo.contains(termino);
     }
 
     // Formulario informativo de nueva venta
@@ -253,11 +326,63 @@ public class VentaWebController {
     @GetMapping("/ver/{id}")
     public String ver(@PathVariable Integer id, Model model) {
         VentaWeb venta = ventaWebRepository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Venta web no encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido no encontrado."
+                ));
 
         model.addAttribute("ventaWeb", venta);
+        model.addAttribute(
+                "detalles",
+                detalleRepository.findByVentaWebIdsWithProducto(List.of(id))
+        );
+        model.addAttribute("estadosPedido", ESTADOS_PEDIDO);
         return "ventas-web/ver";
+    }
+
+    @PostMapping("/{id}/estado")
+    @Transactional
+    public String actualizarEstadoDesdeLista(
+            @PathVariable Integer id,
+            @RequestParam String estadoVentWeb,
+            RedirectAttributes redirectAttributes) {
+        actualizarEstado(id, estadoVentWeb, redirectAttributes);
+        return "redirect:/ventas-web";
+    }
+
+    @PostMapping("/ver/{id}/estado")
+    @Transactional
+    public String actualizarEstadoDesdeDetalle(
+            @PathVariable Integer id,
+            @RequestParam String estadoVentWeb,
+            RedirectAttributes redirectAttributes) {
+        actualizarEstado(id, estadoVentWeb, redirectAttributes);
+        return "redirect:/ventas-web/ver/" + id;
+    }
+
+    private void actualizarEstado(
+            Integer id,
+            String estadoVentWeb,
+            RedirectAttributes redirectAttributes) {
+        if (!ESTADOS_PEDIDO.contains(estadoVentWeb)) {
+            redirectAttributes.addFlashAttribute(
+                    "errorPedido",
+                    "Selecciona un estado válido para el pedido."
+            );
+            return;
+        }
+
+        VentaWeb venta = ventaWebRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Pedido no encontrado."
+                ));
+        venta.setEstadoVentWeb(estadoVentWeb);
+        ventaWebRepository.save(venta);
+        redirectAttributes.addFlashAttribute(
+                "mensajePedido",
+                "El estado del pedido se actualizó correctamente."
+        );
     }
 
     // Datos que recibimos desde el checkout

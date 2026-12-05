@@ -3,6 +3,7 @@ package com.example.avance_n2.models;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 @Entity
@@ -22,6 +23,9 @@ public class Usuario {
 
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 8, max = 255, message = "La contraseña debe tener entre 8 y 255 caracteres")
+    @Pattern(
+        regexp = "^(?=.*[A-Z])(?=.*\\d).+$",
+        message = "La contraseña debe incluir al menos una mayúscula y un número")
     @Column(name = "contraseña_usu", nullable = false, length = 255)
     private String contrasenaUsu;
 

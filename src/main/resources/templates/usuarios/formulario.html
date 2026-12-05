@@ -69,10 +69,11 @@
                                     </label>
                                     <input type="password" id="contrasenaUsu" name="contrasenaUsu"
                                            class="form-control" minlength="8" maxlength="255"
+                                           pattern="(?=.*[A-Z])(?=.*\d).+"
                                            autocomplete="new-password"
                                            th:classappend="${#fields.hasErrors('contrasenaUsu')} ? 'is-invalid'">
                                     <div class="form-text">
-                                        Deja este campo vacío para conservar la contraseña actual.
+                                        Deja este campo vacío para conservar la contraseña actual. Si cambias la contraseña, usa al menos una mayúscula y un número.
                                     </div>
                                     <div class="text-danger small mt-1" th:errors="*{contrasenaUsu}"></div>
                                 </div>

@@ -48,6 +48,13 @@
                     Usuarios
                 </a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'pedidos'} ? 'active'" th:href="@{/ventas-web}">
+                    <i class="bi bi-receipt"></i>
+                    Pedidos
+                </a>
+            </li>
         </ul>
 
         <div class="mt-auto pt-4 border-top border-light border-opacity-10">

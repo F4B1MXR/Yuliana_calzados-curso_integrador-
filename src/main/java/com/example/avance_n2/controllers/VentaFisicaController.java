@@ -16,6 +16,7 @@ import com.example.avance_n2.repository.VentaFisicaRepository;
 
 import jakarta.transaction.Transactional;
 
+import org.springframework.data.core.TypedPropertyPath;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -57,10 +58,14 @@ public class VentaFisicaController {
     public String listar(Model model) {
         model.addAttribute(
                 "ventasFisicas",
-                ventaFisicaRepository.findAll(Sort.by(
-                        Sort.Order.desc("fechaVentFis"),
-                        Sort.Order.desc("idVentaFisica")))
-        );
+                ventaFisicaRepository.findAll(
+                        Sort.by(
+                                Sort.Direction.DESC,
+                                TypedPropertyPath.of(VentaFisica::getFechaVentFis))
+                                .and(Sort.by(
+                                        Sort.Direction.DESC,
+                                        TypedPropertyPath.of(VentaFisica::getIdVentaFisica)))
+                ));
 
         return "ventas-fisicas/lista";
     }

@@ -14,6 +14,9 @@ public class RegistroClienteForm {
 
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
+    @Pattern(
+        regexp = "^(?=.*[A-Z])(?=.*\\d).+$",
+        message = "La contraseña debe incluir al menos una mayúscula y un número")
     private String contrasena;
 
     @NotBlank(message = "El nombre es obligatorio")

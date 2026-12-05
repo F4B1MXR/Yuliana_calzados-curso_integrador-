@@ -846,3 +846,164 @@
 .admin-content .table tbody tr:hover {
     background-color: #FCFAF6;
 }
+
+/* Lista administrativa de pedidos */
+.orders-list-card {
+    overflow: hidden;
+    border: 1px solid #E7DED5;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 0.25rem 1rem rgba(29, 23, 20, 0.045);
+}
+
+.orders-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.4rem 1.5rem;
+    border-bottom: 1px solid #F0EAE1;
+}
+
+.orders-search {
+    flex: 1 1 auto;
+    min-width: 220px;
+}
+
+.orders-state-filter {
+    flex: 0 1 190px;
+}
+
+.orders-date-filter {
+    flex: 0 1 165px;
+}
+
+.orders-filter-bar .form-control,
+.orders-filter-bar .form-select {
+    min-height: 46px;
+    border-color: #E3DAD1;
+    border-radius: 8px;
+    color: #1D1714;
+}
+
+.orders-filter-bar .form-control:focus,
+.orders-filter-bar .form-select:focus {
+    border-color: #A88769;
+    box-shadow: 0 0 0 0.2rem rgba(139, 107, 79, 0.14);
+}
+
+.orders-search-button {
+    display: inline-flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #E3DAD1;
+    border-radius: 8px;
+    background: #fff;
+    color: #1D1714;
+}
+
+.orders-search-button:hover {
+    border-color: #8B6B4F;
+    background: #F7F1EB;
+    color: #5C4335;
+}
+
+.orders-clear-link {
+    color: #766D66;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.orders-clear-link:hover,
+.order-detail-link:hover {
+    color: #8B6B4F;
+    text-decoration: underline;
+}
+
+.orders-table {
+    min-width: 850px;
+    margin-bottom: 0;
+}
+
+.orders-table thead th {
+    padding: 0.9rem 1.25rem;
+}
+
+.orders-table tbody td {
+    height: 76px;
+    padding: 1rem 1.25rem;
+    border-color: #EEE7DF;
+}
+
+.orders-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.orders-table .order-number {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.order-status {
+    padding: 0.55rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.order-status-waiting {
+    background: #FFF4DE;
+    color: #A75B00;
+}
+
+.order-status-complete {
+    background: #E7F5EE;
+    color: #168153;
+}
+
+.order-status-cancelled {
+    background: #FCEAEC;
+    color: #C02738;
+}
+
+.order-status-shipped {
+    background: #E8F0FB;
+    color: #315E9B;
+}
+
+.order-detail-link {
+    color: #1D1714;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.orders-empty-state {
+    height: 120px;
+    color: #766D66 !important;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .orders-filter-bar {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .orders-search {
+        flex-basis: 100%;
+    }
+
+    .orders-state-filter,
+    .orders-date-filter {
+        flex: 1 1 160px;
+    }
+
+    .orders-search-button {
+        flex: 1 1 auto;
+    }
+}

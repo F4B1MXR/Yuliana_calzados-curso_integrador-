@@ -74,7 +74,7 @@ class UsuarioControllerTest {
 
         mockMvc.perform(post("/usuarios/crear")
                 .param("correoUsu", "cliente@ejemplo.com")
-                .param("contrasenaUsu", "clave-segura")
+                .param("contrasenaUsu", "ClaveSegura1")
                 .param("estadoUsu", "Activo")
                 .param("tipoPerfil", "Cliente")
                 .param("nombre", "Ana")
@@ -94,11 +94,27 @@ class UsuarioControllerTest {
         Usuario usuario = usuarioCaptor.getValue();
         assertEquals(Usuario.EstadoUsuario.Activo, usuario.getEstadoUsu());
         assertTrue(new BCryptPasswordEncoder().matches(
-            "clave-segura",
+            "ClaveSegura1",
             usuario.getContrasenaUsu()
         ));
         assertEquals("Ana", clienteCaptor.getValue().getNombreCli());
         assertEquals(usuario, clienteCaptor.getValue().getUsuario());
+    }
+
+    @Test
+    void crearUsuarioRechazaContrasenaSinMayusculaONumero() throws Exception {
+        mockMvc.perform(post("/usuarios/crear")
+                .param("correoUsu", "cliente@ejemplo.com")
+                .param("contrasenaUsu", "clavesegura")
+                .param("estadoUsu", "Activo")
+                .param("tipoPerfil", "Cliente")
+                .param("nombre", "Ana")
+                .param("apellido", "Lopez")
+                .param("telefono", "987654321"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("usuarios/crear"));
+
+        verify(usuarioRepository, never()).save(any(Usuario.class));
     }
 
     @Test
@@ -108,7 +124,7 @@ class UsuarioControllerTest {
 
         mockMvc.perform(post("/usuarios/crear")
                 .param("correoUsu", "trabajador@ejemplo.com")
-                .param("contrasenaUsu", "clave-segura")
+                .param("contrasenaUsu", "ClaveSegura1")
                 .param("estadoUsu", "Inactivo")
                 .param("tipoPerfil", "Trabajador")
                 .param("nombre", "Luis")
@@ -140,7 +156,7 @@ class UsuarioControllerTest {
 
         mockMvc.perform(post("/usuarios/crear")
                 .param("correoUsu", "trabajador@ejemplo.com")
-                .param("contrasenaUsu", "clave-segura")
+                .param("contrasenaUsu", "ClaveSegura1")
                 .param("estadoUsu", "Activo")
                 .param("tipoPerfil", "Trabajador")
                 .param("nombre", "Luis")

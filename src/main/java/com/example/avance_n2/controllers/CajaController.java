@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.core.TypedPropertyPath;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,9 +39,13 @@ public class CajaController {
     public String listar(Model model) {
         model.addAttribute(
                 "cajas",
-                cajaRepository.findAll(Sort.by(
-                        Sort.Order.desc("fechaAperturaCaja"),
-                        Sort.Order.desc("idCaja"))));
+                cajaRepository.findAll(
+                        Sort.by(
+                                Sort.Direction.DESC,
+                                TypedPropertyPath.of(Caja::getFechaAperturaCaja))
+                                .and(Sort.by(
+                                        Sort.Direction.DESC,
+                                        TypedPropertyPath.of(Caja::getIdCaja)))));
         return "cajas/lista";
     }
 
