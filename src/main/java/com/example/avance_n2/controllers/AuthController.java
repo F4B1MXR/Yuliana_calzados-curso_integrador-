@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AuthController {
@@ -73,7 +74,9 @@ public class AuthController {
     public String recuperarContrasena(
             @Valid @ModelAttribute("recuperar") RecuperarContrasenaForm formulario,
             BindingResult resultado,
-            HttpServletRequest request) {
+            HttpServletRequest request,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes) {
 
         if (formulario.getContrasena() != null
                 && !formulario.getContrasena().equals(formulario.getConfirmarContrasena())
@@ -86,18 +89,23 @@ public class AuthController {
             return "recuperar-contrasena";
         }
 
-        if (!authService.restablecerContrasena(formulario)) {
+        SesionUsuario cliente = authService.restablecerContrasena(formulario);
+        if (cliente == null) {
             SEGURIDAD.warn("Recuperar contraseña fallido: correo={} ip={}",
                 formulario.getCorreo(), request.getRemoteAddr());
             resultado.reject("datos.incorrectos",
-                "El correo y el teléfono no coinciden con ninguna cuenta.");
+                "El correo y el teléfono no coinciden con ninguna cuenta de cliente.");
             return "recuperar-contrasena";
         }
 
         intentosLoginService.registrarExito(formulario.getCorreo());
         SEGURIDAD.info("Contraseña restablecida: correo={} ip={}",
             formulario.getCorreo(), request.getRemoteAddr());
-        return "redirect:/login?restablecida";
+        // Entra directo a la tienda con la nueva contraseña
+        iniciarSesion(cliente, request, response);
+        redirectAttributes.addFlashAttribute("exito",
+            "Tu contraseña se cambió exitosamente. Ya iniciaste sesión.");
+        return "redirect:/index";
     }
 
     @GetMapping("/registro")

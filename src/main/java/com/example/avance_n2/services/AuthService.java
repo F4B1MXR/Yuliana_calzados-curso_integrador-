@@ -30,35 +30,38 @@ public class AuthService {
         this.clienteRepository = clienteRepository;
     }
 
-    // "¿Olvidaste tu contraseña?": cambia la contraseña si el correo y el
-    // teléfono registrados coinciden. Devuelve false si no coinciden.
+    // "¿Olvidaste tu contraseña?" (solo clientes): cambia la contraseña si el
+    // correo y el teléfono registrados coinciden. Devuelve los datos de sesión
+    // para entrar directo, o null si no coinciden.
     @Transactional
-    public boolean restablecerContrasena(RecuperarContrasenaForm formulario) {
+    public SesionUsuario restablecerContrasena(RecuperarContrasenaForm formulario) {
         String correo = formulario.getCorreo() == null
             ? "" : formulario.getCorreo().trim().toLowerCase(Locale.ROOT);
         String telefono = formulario.getTelefono() == null
             ? "" : formulario.getTelefono().trim();
 
         Usuario usuario = usuarioRepository.findByCorreoUsu(correo).orElse(null);
-        if (usuario == null || !telefono.equals(telefonoDe(usuario))) {
-            return false;
+        if (usuario == null
+                || usuario.getTrabajador() != null
+                || usuario.getCliente() == null
+                || usuario.getEstadoUsu() != Usuario.EstadoUsuario.Activo) {
+            return null;
+        }
+        Cliente cliente = usuario.getCliente();
+        if (cliente.getTelefonoCli() == null
+                || !telefono.equals(cliente.getTelefonoCli().trim())) {
+            return null;
         }
 
         usuario.setContrasenaUsu(passwordEncoder.encode(formulario.getContrasena()));
         usuarioRepository.save(usuario);
-        return true;
-    }
 
-    private static String telefonoDe(Usuario usuario) {
-        Cliente cliente = usuario.getCliente();
-        if (cliente != null && cliente.getTelefonoCli() != null) {
-            return cliente.getTelefonoCli().trim();
-        }
-        Trabajador trabajador = usuario.getTrabajador();
-        if (trabajador != null && trabajador.getTelefonoTra() != null) {
-            return trabajador.getTelefonoTra().trim();
-        }
-        return null;
+        return new SesionUsuario(
+            usuario.getIdUsuario(),
+            usuario.getCorreoUsu(),
+            (cliente.getNombreCli() + " " + cliente.getApellidoCli()).trim(),
+            "Cliente"
+        );
     }
 
     @Transactional

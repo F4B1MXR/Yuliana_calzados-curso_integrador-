@@ -86,12 +86,6 @@
           <span class="small">Tu cuenta fue creada. Ya puedes iniciar sesión.</span>
         </div>
 
-        <div class="alert alert-success d-flex align-items-center gap-2 py-2"
-             th:if="${param.restablecida != null}" role="alert">
-          <i class="bi bi-check-circle-fill"></i>
-          <span class="small">Tu contraseña se cambió. Ya puedes iniciar sesión con la nueva.</span>
-        </div>
-
         <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
 
           <div class="mb-3">
