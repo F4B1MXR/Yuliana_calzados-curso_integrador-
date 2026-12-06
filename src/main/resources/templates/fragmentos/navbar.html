@@ -29,6 +29,10 @@
         <li class="nav-item">
           <a class="nav-link" th:href="@{/contacto}">CONTACTO</a>
         </li>
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/manuales/manual-cliente.pdf}" target="_blank" rel="noopener">AYUDA</a>
+        </li>
       </ul>
 
       <div class="dropdown ms-2" th:if="${session.usuarioSesion != null}">

@@ -28,9 +28,11 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/", "/index", "/login", "/registro",
                     "/coleccion", "/carrito", "/contacto",
-                    "/css/**", "/js/**", "/img/**",
+                    "/css/**", "/js/**", "/img/**", "/manuales/manual-cliente.pdf",
                     "/uploads/**", "/webjars/**", "/error"
                 ).permitAll()
+                .requestMatchers("/manuales/manual-vendedor.pdf").hasAnyRole("Vendedor", "Administrador")
+                .requestMatchers("/manuales/manual-administrador.pdf").hasRole("Administrador")
                 .requestMatchers("/mi-perfil/**", "/pagos/**").hasRole("Cliente")
                 .requestMatchers("/ventas-web/comprar/**")
                     .hasRole("Cliente")
