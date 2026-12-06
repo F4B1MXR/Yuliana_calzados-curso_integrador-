@@ -18,4 +18,6 @@ public interface VentaFisicaRepository
             LocalDateTime desde,
             LocalDateTime hasta,
             String estadoPagoFis);
+
+    boolean existsByCaja_IdCaja(Integer idCaja);
 }

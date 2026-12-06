@@ -55,6 +55,13 @@
                     Pedidos
                 </a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'cajas'} ? 'active'" th:href="@{/cajas}">
+                    <i class="bi bi-cash-stack"></i>
+                    Cajas
+                </a>
+            </li>
         </ul>
 
         <div class="mt-auto pt-4 border-top border-light border-opacity-10">

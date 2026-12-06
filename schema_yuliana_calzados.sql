@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS caja (
     fecha_cierre_caja DATETIME NULL,
     monto_inicial_caja DECIMAL(10,2) NOT NULL,
     monto_final_caja DECIMAL(10,2) NULL,
+    observacion_caja VARCHAR(500) NULL,
     estado_caja ENUM('Abierta', 'Cerrada') NOT NULL DEFAULT 'Abierta',
     CONSTRAINT chk_caja_monto_inicial CHECK (monto_inicial_caja >= 0),
     CONSTRAINT chk_caja_monto_final
@@ -121,7 +122,6 @@ CREATE TABLE IF NOT EXISTS caja (
 
 CREATE TABLE IF NOT EXISTS venta_fisica (
     id_venta_fisica INT AUTO_INCREMENT PRIMARY KEY,
-    id_cliente INT NULL,
     id_vendedor INT NOT NULL,
     id_caja INT NOT NULL,
     fecha_vent_fis DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -136,11 +136,6 @@ CREATE TABLE IF NOT EXISTS venta_fisica (
     ) NOT NULL DEFAULT 'Completada',
     total_vent_fis DECIMAL(10,2) NOT NULL,
     CONSTRAINT chk_venta_fisica_total CHECK (total_vent_fis >= 0),
-    CONSTRAINT fk_venta_fisica_cliente
-        FOREIGN KEY (id_cliente)
-        REFERENCES Cliente(id_cliente)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
     CONSTRAINT fk_venta_fisica_trabajador
         FOREIGN KEY (id_vendedor)
         REFERENCES Trabajador(id_trabajador)

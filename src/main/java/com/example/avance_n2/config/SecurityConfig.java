@@ -39,9 +39,10 @@ public class SecurityConfig {
                     "/categorias/**", "/variaciones/**",
                     "/ventas-web/**", "/detalles-ventas-web/**")
                     .hasRole("Administrador")
+                .requestMatchers("/cajas/**")
+                    .hasAnyRole("Vendedor", "Administrador")
                 .requestMatchers("/ventas-fisicas/**",
-                    "/detalles-ventas-fisicas/**",
-                    "/cajas/**")
+                    "/detalles-ventas-fisicas/**")
                     .hasRole("Vendedor")
                 .requestMatchers("/api/carrito/**", "/checkout",
                     "/confirmacion")

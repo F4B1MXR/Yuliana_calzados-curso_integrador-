@@ -6,8 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const emptyMessage = document.getElementById("carritoVacio");
     const countLabel = document.getElementById("cantidadProductos");
     const submitButton = document.getElementById("registrarVenta");
-    const cajaSelect = document.getElementById("idCaja");
-    const hasOpenCaja = cajaSelect.options.length > 1;
+    const cajaActual = document.getElementById("cajaActual");
+    const hasOpenCaja = cajaActual !== null
+        && cajaActual.dataset.cajaAbierta === "true";
     const cashFields = document.getElementById("efectivoCampos");
     const cashInput = document.getElementById("montoRecibido");
     const changeBox = document.getElementById("vueltoVenta");

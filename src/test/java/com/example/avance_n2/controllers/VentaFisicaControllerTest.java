@@ -4,10 +4,10 @@ import com.example.avance_n2.models.Caja;
 import com.example.avance_n2.models.DetalleVentaFisica;
 import com.example.avance_n2.models.Producto;
 import com.example.avance_n2.models.ProductoVariacion;
+import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.models.Trabajador;
 import com.example.avance_n2.models.VentaFisica;
 import com.example.avance_n2.repository.CajaRepository;
-import com.example.avance_n2.repository.ClienteRepository;
 import com.example.avance_n2.repository.DetalleVentaFisicaRepository;
 import com.example.avance_n2.repository.ProductoVariacionRepository;
 import com.example.avance_n2.repository.VentaFisicaRepository;
@@ -47,9 +47,6 @@ class VentaFisicaControllerTest {
     private DetalleVentaFisicaRepository detalleRepository;
 
     @Mock
-    private ClienteRepository clienteRepository;
-
-    @Mock
     private CajaRepository cajaRepository;
 
     @Mock
@@ -57,6 +54,7 @@ class VentaFisicaControllerTest {
 
     private VentaFisicaController controller;
     private Caja caja;
+    private SesionUsuario vendedorSesion;
     private ProductoVariacion primeraVariacion;
     private ProductoVariacion segundaVariacion;
 
@@ -65,7 +63,6 @@ class VentaFisicaControllerTest {
         controller = new VentaFisicaController(
                 ventaFisicaRepository,
                 detalleRepository,
-                clienteRepository,
                 cajaRepository,
                 variacionRepository);
 
@@ -76,6 +73,8 @@ class VentaFisicaControllerTest {
         caja.setIdCaja(4);
         caja.setVendedor(vendedor);
         caja.setEstadoCaja(Caja.EstadoCaja.Abierta);
+
+        vendedorSesion = new SesionUsuario(8, "vendedor@yuliana.com", "Vendedor", "Vendedor");
 
         primeraVariacion = variacion(11, "Modelo A", "37", 5, "100.00");
         segundaVariacion = variacion(12, "Modelo B", "38", 6, "25.00");
@@ -97,19 +96,19 @@ class VentaFisicaControllerTest {
 
     @Test
     void guardarRegistraVariosProductosYActualizaTotalYStock() {
-        when(cajaRepository.findById(4)).thenReturn(Optional.of(caja));
+        when(cajaRepository.findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                8, Caja.EstadoCaja.Abierta)).thenReturn(Optional.of(caja));
         when(variacionRepository.findById(11))
                 .thenReturn(Optional.of(primeraVariacion));
         when(variacionRepository.findById(12))
                 .thenReturn(Optional.of(segundaVariacion));
 
         String resultado = controller.guardar(
-                null,
-                4,
                 List.of(11, 12),
                 List.of(1, 2),
                 "Tarjeta",
                 null,
+                vendedorSesion,
                 new ExtendedModelMap());
 
         assertEquals("redirect:/ventas-fisicas", resultado);
@@ -132,7 +131,8 @@ class VentaFisicaControllerTest {
 
     @Test
     void guardarAceptaListasDeProductosEnElFormulario() throws Exception {
-        when(cajaRepository.findById(4)).thenReturn(Optional.of(caja));
+        when(cajaRepository.findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                8, Caja.EstadoCaja.Abierta)).thenReturn(Optional.of(caja));
         when(variacionRepository.findById(11))
                 .thenReturn(Optional.of(primeraVariacion));
         when(variacionRepository.findById(12))
@@ -140,7 +140,7 @@ class VentaFisicaControllerTest {
 
         MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mockMvc.perform(post("/ventas-fisicas/guardar")
-                        .param("idCaja", "4")
+                        .sessionAttr("usuarioSesion", vendedorSesion)
                         .param("idVariaciones", "11", "12")
                         .param("cantidades", "1", "2")
                         .param("metodoPagoFis", "Tarjeta"))
@@ -152,10 +152,10 @@ class VentaFisicaControllerTest {
 
     @Test
     void guardarAgrupaDuplicadosAntesDeValidarStock() {
-        when(cajaRepository.findById(4)).thenReturn(Optional.of(caja));
+        when(cajaRepository.findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                8, Caja.EstadoCaja.Abierta)).thenReturn(Optional.of(caja));
         when(variacionRepository.findById(11))
                 .thenReturn(Optional.of(primeraVariacion));
-        when(cajaRepository.findAll()).thenReturn(List.of(caja));
         when(variacionRepository
                 .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(
                         Producto.EstadoProducto.Activo, 0))
@@ -163,12 +163,11 @@ class VentaFisicaControllerTest {
 
         Model model = new ExtendedModelMap();
         String resultado = controller.guardar(
-                null,
-                4,
                 List.of(11, 11),
                 List.of(3, 3),
                 "Tarjeta",
                 null,
+                vendedorSesion,
                 model);
 
         assertEquals("ventas-fisicas/formulario", resultado);
@@ -181,10 +180,10 @@ class VentaFisicaControllerTest {
 
     @Test
     void guardarRechazaEfectivoMenorAlTotal() {
-        when(cajaRepository.findById(4)).thenReturn(Optional.of(caja));
+        when(cajaRepository.findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                8, Caja.EstadoCaja.Abierta)).thenReturn(Optional.of(caja));
         when(variacionRepository.findById(11))
                 .thenReturn(Optional.of(primeraVariacion));
-        when(cajaRepository.findAll()).thenReturn(List.of(caja));
         when(variacionRepository
                 .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(
                         Producto.EstadoProducto.Activo, 0))
@@ -192,17 +191,57 @@ class VentaFisicaControllerTest {
 
         Model model = new ExtendedModelMap();
         String resultado = controller.guardar(
-                null,
-                4,
                 List.of(11),
                 List.of(1),
                 "Efectivo",
                 new BigDecimal("99.99"),
+                vendedorSesion,
                 model);
 
         assertEquals("ventas-fisicas/formulario", resultado);
         assertEquals(
                 "El monto recibido debe ser igual o mayor al total.",
+                model.getAttribute("error"));
+        verify(ventaFisicaRepository, never()).save(any());
+    }
+
+    @Test
+    void nuevoMuestraSoloLaCajaAbiertaDelVendedorDeLaSesion() {
+        when(cajaRepository.findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                8, Caja.EstadoCaja.Abierta)).thenReturn(Optional.of(caja));
+        when(variacionRepository
+                .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(
+                        Producto.EstadoProducto.Activo, 0))
+                .thenReturn(List.of());
+
+        Model model = new ExtendedModelMap();
+
+        assertEquals("ventas-fisicas/formulario",
+                controller.nuevo(vendedorSesion, model));
+        assertEquals(caja, model.getAttribute("cajaAbierta"));
+    }
+
+    @Test
+    void guardarRechazaVentaSiElVendedorNoTieneCajaAbierta() {
+        when(cajaRepository.findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                8, Caja.EstadoCaja.Abierta)).thenReturn(Optional.empty());
+        when(variacionRepository
+                .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(
+                        Producto.EstadoProducto.Activo, 0))
+                .thenReturn(List.of(primeraVariacion));
+
+        Model model = new ExtendedModelMap();
+        String resultado = controller.guardar(
+                List.of(11),
+                List.of(1),
+                "Tarjeta",
+                null,
+                vendedorSesion,
+                model);
+
+        assertEquals("ventas-fisicas/formulario", resultado);
+        assertEquals(
+                "No tienes una caja abierta. Abre una caja antes de vender.",
                 model.getAttribute("error"));
         verify(ventaFisicaRepository, never()).save(any());
     }

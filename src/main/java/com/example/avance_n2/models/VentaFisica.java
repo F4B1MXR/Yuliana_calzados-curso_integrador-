@@ -16,10 +16,6 @@ public class VentaFisica {
     @Column(name = "id_venta_fisica")
     private Integer idVentaFisica;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_cliente")
-    private Cliente cliente;
-
     @NotNull(message = "Debes seleccionar un vendedor")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_vendedor", nullable = false)
@@ -59,14 +55,6 @@ public class VentaFisica {
 
     public void setIdVentaFisica(Integer idVentaFisica) {
         this.idVentaFisica = idVentaFisica;
-    }
-
-    public Cliente getCliente() {
-        return cliente;
-    }
-
-    public void setCliente(Cliente cliente) {
-        this.cliente = cliente;
     }
 
     public Trabajador getVendedor() {
