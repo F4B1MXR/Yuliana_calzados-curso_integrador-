@@ -106,7 +106,7 @@
                                     </tr>
 
                                     <tr th:if="${#lists.isEmpty(trabajadores)}">
-                                        <td colspan="7" class="text-center py-5">
+                                        <td colspan="7" class="text-center py-5"><div class="tabla-vacia">
                                             <i class="bi bi-person-badge fs-1 text-secondary"></i>
                                             <h3 class="h5 fw-bold mt-3">No hay trabajadores registrados</h3>
                                             <p class="text-secondary mb-3">
@@ -115,7 +115,7 @@
                                             <a th:href="@{/trabajadores/nuevo}" class="btn btn-dark">
                                                 <i class="bi bi-person-plus me-1"></i>
                                                 Nuevo trabajador
-                                            </a>
+                                            </a></div>
                                         </td>
                                     </tr>
                                 </tbody>

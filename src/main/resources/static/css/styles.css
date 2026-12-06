@@ -1154,3 +1154,45 @@ i:hover{
     color: inherit;
     box-shadow: none;
 }
+/* Opciones del checkout (mis datos / otra persona, delivery / recojo):
+   la opción no elegida se ve clara y legible, la elegida en café oscuro */
+#formCheckout .btn-check + .btn-outline-dark {
+    background-color: #fff;
+    color: var(--cafe-oscuro);
+    border-color: #d8cabd;
+}
+
+#formCheckout .btn-check + .btn-outline-dark:hover {
+    background-color: var(--marfil);
+    color: var(--cafe-oscuro);
+}
+
+#formCheckout .btn-check:checked + .btn-outline-dark {
+    background-color: var(--cafe-oscuro);
+    border-color: var(--cafe-oscuro);
+    color: #fff;
+}
+
+/* Botones tipo enlace sin fondo */
+.btn.btn-link:not(.btn-cuenta),
+.btn.btn-link:not(.btn-cuenta):hover {
+    background-color: transparent;
+}
+
+/* Menú del celular: íconos de cuenta, ayuda y carrito centrados */
+@media (max-width: 991.98px) {
+    .navbar .navbar-collapse {
+        text-align: center;
+        padding-bottom: 0.75rem;
+    }
+
+    .navbar .navbar-collapse > a,
+    .navbar .navbar-collapse > i {
+        margin: 0 0.5rem;
+    }
+
+    .navbar .navbar-collapse > .dropdown {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
+}

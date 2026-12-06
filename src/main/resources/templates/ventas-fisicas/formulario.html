@@ -155,8 +155,8 @@
                                                readonly>
                                         <p class="pos-field-note text-danger"
                                            th:if="${cajaAbierta == null}">
-                                            No tienes una caja abierta.
-                                            <a th:href="@{/cajas/nuevo}">Abre una caja</a> antes de vender.
+                                            <span>No tienes una caja abierta.
+                                            <a th:href="@{/cajas/nuevo}" class="d-inline fw-semibold text-danger text-decoration-underline">Abre una caja</a> antes de vender.</span>
                                         </p>
                                     </div>
                                 </div>
