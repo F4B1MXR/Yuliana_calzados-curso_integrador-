@@ -55,7 +55,8 @@ public class VentaWebController {
     private final ZonaEnvioRepository zonaEnvioRepository;
     private final MercadoPagoService mercadoPagoService;
 
-    static final String DIRECCION_RECOJO = "Recojo en tienda - Trujillo";
+    static final String DIRECCION_RECOJO = "Recojo en tienda - Sede ";
+    static final java.util.Set<String> SEDES_RECOJO = java.util.Set.of("Trujillo", "Lima");
 
     public VentaWebController(
             VentaWebRepository ventaWebRepository,
@@ -172,7 +173,13 @@ public class VentaWebController {
         String direccion;
 
         if (recojo) {
-            direccion = DIRECCION_RECOJO;
+            if (!SEDES_RECOJO.contains(solicitud.getSedeRecojo())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Selecciona la sede de recojo: Trujillo o Lima."
+                );
+            }
+            direccion = DIRECCION_RECOJO + solicitud.getSedeRecojo();
         } else {
             if (solicitud.getIdZona() == null) {
                 throw new ResponseStatusException(
@@ -469,6 +476,16 @@ public class VentaWebController {
         // "Delivery" o "Recojo" y el distrito elegido
         private String tipoEntrega;
         private Integer idZona;
+        // Sede elegida para el recojo en tienda: "Trujillo" o "Lima"
+        private String sedeRecojo;
+
+        public String getSedeRecojo() {
+            return sedeRecojo;
+        }
+
+        public void setSedeRecojo(String sedeRecojo) {
+            this.sedeRecojo = sedeRecojo;
+        }
         // Datos de quien recibe cuando el pedido es para otra persona
         private boolean otroDestinatario;
 

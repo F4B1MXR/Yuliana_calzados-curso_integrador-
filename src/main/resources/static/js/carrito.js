@@ -979,7 +979,13 @@ document.addEventListener("DOMContentLoaded", function () {
     function obtenerEnvioSeleccionado() {
         const recojo = document.getElementById("entregaRecojo");
         if (recojo && recojo.checked) {
-            return { tipo: "Recojo", costo: 0, listo: true };
+            const sede = document.getElementById("sedeRecojo");
+            return {
+                tipo: "Recojo",
+                costo: 0,
+                listo: true,
+                sede: sede ? sede.value : ""
+            };
         }
 
         const zona = document.getElementById("zonaEnvio");
@@ -1073,6 +1079,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const infoRecojo = document.getElementById("infoRecojo");
             if (infoRecojo) {
                 infoRecojo.classList.toggle("d-none", !recojo);
+            }
+            const sedeRecojo = document.getElementById("sedeRecojo");
+            if (sedeRecojo) {
+                sedeRecojo.disabled = !recojo;
             }
             actualizarTotalesCheckout(calcularSubtotal(carritoActual));
         }
@@ -1178,6 +1188,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             metodoPago: opcionPago.value,
                             tipoEntrega: entrega.tipo,
                             idZona: entrega.idZona || null,
+                            sedeRecojo: entrega.sede || null,
                             otroDestinatario: Boolean(
                                 document.getElementById("otroDestinatario")
                                 && document.getElementById("otroDestinatario").checked
@@ -1206,7 +1217,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     departamento: departamento,
                     tipoEntrega: entrega.tipo,
                     direccion: entrega.tipo === "Recojo"
-                        ? "Recojo en tienda - Trujillo"
+                        ? "Recojo en tienda - Sede " + entrega.sede
                         : direccion,
                     referencia: referencia,
                     metodoPago: opcionPago.value,
