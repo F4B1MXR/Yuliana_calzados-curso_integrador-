@@ -389,12 +389,16 @@ i:hover{
     box-shadow: 0 0 0 0.2rem rgba(139, 107, 79, 0.16);
 }
 
-@media (min-width: 1360px) {
+/* Filtros a la izquierda y productos a la derecha, sin taparse */
+@media (min-width: 992px) {
     .coleccion-layout {
         display: grid;
-        grid-template-columns: minmax(90px, 1fr) minmax(0, 1320px) minmax(90px, 1fr);
+        grid-template-columns: 250px minmax(0, 1fr);
         align-items: start;
-        gap: 16px;
+        gap: 2rem;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
     }
 
     .coleccion-layout > aside {
@@ -406,30 +410,17 @@ i:hover{
 
     .coleccion-main .filtros-coleccion {
         position: sticky;
-        top: 1.5rem;
-        padding: 0.65rem;
-    }
-
-    .coleccion-main .filtros-coleccion > .d-flex {
-        flex-wrap: wrap;
-        gap: 0.25rem;
-    }
-
-    .coleccion-main .filtros-coleccion .row.g-2 > div {
-        flex: 0 0 100%;
-        width: 100%;
+        top: 6rem;
     }
 
     .coleccion-productos {
         grid-column: 2;
         grid-row: 1;
         width: 100%;
-        max-width: 1320px;
-        margin: 0 auto;
     }
 }
 
-@media (max-width: 1359.98px) {
+@media (max-width: 991.98px) {
     .coleccion-layout {
         display: block;
     }
