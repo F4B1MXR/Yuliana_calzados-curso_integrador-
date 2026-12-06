@@ -148,11 +148,17 @@
                                         venta.totalVentWeb, 1, 2)}">
                                 S/ 0.00
                             </td>
-                            <td class="text-nowrap"
-                                th:text="${venta.metodoPagoWeb == 'Yape_Plin'
+                            <td class="text-nowrap">
+                                <span th:text="${venta.metodoPagoWeb == 'Yape_Plin'
                                     ? 'Yape / Plin'
-                                    : venta.metodoPagoWeb}">
-                                Tarjeta
+                                    : (venta.metodoPagoWeb == 'MercadoPago' ? 'Mercado Pago' : venta.metodoPagoWeb)}">
+                                    Tarjeta
+                                </span>
+                                <span class="badge rounded-pill ms-1"
+                                      th:classappend="${venta.estadoPagoWeb == 'Pagado'} ? 'text-bg-success' : 'text-bg-warning'"
+                                      th:text="${venta.estadoPagoWeb == 'Pagado'} ? 'Pagado' : 'Sin pagar'">
+                                    Sin pagar
+                                </span>
                             </td>
                             <td>
                                 <span class="badge order-status"

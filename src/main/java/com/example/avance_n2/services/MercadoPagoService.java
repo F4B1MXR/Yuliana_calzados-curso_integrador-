@@ -93,6 +93,14 @@ public class MercadoPagoService {
     }
 
     // Busca en Mercado Pago si el pedido tiene un pago aprobado
+    // Deja el pedido como pagado; si aún estaba "Pendiente", pasa a "En preparación"
+    public static void marcarComoPagado(VentaWeb venta) {
+        venta.setEstadoPagoWeb("Pagado");
+        if ("Pendiente".equals(venta.getEstadoVentWeb())) {
+            venta.setEstadoVentWeb("En preparación");
+        }
+    }
+
     public boolean tienePagoAprobado(VentaWeb venta) {
         try {
             Map<?, ?> respuesta = restClient.get()
@@ -109,6 +117,14 @@ public class MercadoPagoService {
             if (!(resultados instanceof List<?> pagos)) {
                 return false;
             }
+
+            log.info("Mercado Pago: {} pago(s) encontrados para {}: {}",
+                    pagos.size(), referenciaDe(venta),
+                    pagos.stream()
+                            .filter(Map.class::isInstance)
+                            .map(Map.class::cast)
+                            .map(pago -> pago.get("status") + " S/ " + pago.get("transaction_amount"))
+                            .toList());
 
             return pagos.stream()
                     .filter(Map.class::isInstance)

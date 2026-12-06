@@ -85,6 +85,25 @@ class VentaWebControllerTest {
     }
 
     @Test
+    void listarPedidosMarcaComoPagadoElPagoAprobadoEnMercadoPago() throws Exception {
+        VentaWeb pedido = pedido(30);
+        pedido.setMetodoPagoWeb("MercadoPago");
+        pedido.setEstadoPagoWeb("Pendiente");
+        pedido.setEstadoVentWeb("Pendiente");
+        when(ventaWebRepository.findAllByOrderByFechaVentWebDesc())
+                .thenReturn(List.of(pedido));
+        when(mercadoPagoService.estaConfigurado()).thenReturn(true);
+        when(mercadoPagoService.tienePagoAprobado(pedido)).thenReturn(true);
+
+        mockMvc.perform(get("/ventas-web"))
+                .andExpect(status().isOk());
+
+        assertEquals("Pagado", pedido.getEstadoPagoWeb());
+        assertEquals("En preparación", pedido.getEstadoVentWeb());
+        verify(ventaWebRepository).save(pedido);
+    }
+
+    @Test
     void listarPedidosAplicaBusquedaEstadoYFecha() throws Exception {
         VentaWeb pedidoCoincidente = pedido(12);
         pedidoCoincidente.setFechaVentWeb(

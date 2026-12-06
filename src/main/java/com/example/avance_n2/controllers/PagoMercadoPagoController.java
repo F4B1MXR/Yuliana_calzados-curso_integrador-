@@ -84,7 +84,7 @@ public class PagoMercadoPagoController {
         if ("Pagado".equals(venta.getEstadoPagoWeb())) {
             redirectAttributes.addFlashAttribute("mensajePago", "Este pedido ya está pagado.");
         } else if (mercadoPagoService.tienePagoAprobado(venta)) {
-            venta.setEstadoPagoWeb("Pagado");
+            MercadoPagoService.marcarComoPagado(venta);
             ventaWebRepository.save(venta);
             redirectAttributes.addFlashAttribute(
                     "mensajePago",
