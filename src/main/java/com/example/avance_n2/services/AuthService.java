@@ -1,6 +1,7 @@
 package com.example.avance_n2.services;
 
 import com.example.avance_n2.models.Cliente;
+import com.example.avance_n2.models.RecuperarContrasenaForm;
 import com.example.avance_n2.models.RegistroClienteForm;
 import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.models.Trabajador;
@@ -27,6 +28,37 @@ public class AuthService {
             ClienteRepository clienteRepository) {
         this.usuarioRepository = usuarioRepository;
         this.clienteRepository = clienteRepository;
+    }
+
+    // "¿Olvidaste tu contraseña?": cambia la contraseña si el correo y el
+    // teléfono registrados coinciden. Devuelve false si no coinciden.
+    @Transactional
+    public boolean restablecerContrasena(RecuperarContrasenaForm formulario) {
+        String correo = formulario.getCorreo() == null
+            ? "" : formulario.getCorreo().trim().toLowerCase(Locale.ROOT);
+        String telefono = formulario.getTelefono() == null
+            ? "" : formulario.getTelefono().trim();
+
+        Usuario usuario = usuarioRepository.findByCorreoUsu(correo).orElse(null);
+        if (usuario == null || !telefono.equals(telefonoDe(usuario))) {
+            return false;
+        }
+
+        usuario.setContrasenaUsu(passwordEncoder.encode(formulario.getContrasena()));
+        usuarioRepository.save(usuario);
+        return true;
+    }
+
+    private static String telefonoDe(Usuario usuario) {
+        Cliente cliente = usuario.getCliente();
+        if (cliente != null && cliente.getTelefonoCli() != null) {
+            return cliente.getTelefonoCli().trim();
+        }
+        Trabajador trabajador = usuario.getTrabajador();
+        if (trabajador != null && trabajador.getTelefonoTra() != null) {
+            return trabajador.getTelefonoTra().trim();
+        }
+        return null;
     }
 
     @Transactional

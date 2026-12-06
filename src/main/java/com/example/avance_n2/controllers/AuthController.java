@@ -1,8 +1,13 @@
 package com.example.avance_n2.controllers;
 
+import com.example.avance_n2.models.RecuperarContrasenaForm;
 import com.example.avance_n2.models.RegistroClienteForm;
 import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.services.AuthService;
+import com.example.avance_n2.services.IntentosLoginService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -17,6 +22,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,7 +34,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Controller
 public class AuthController {
 
+    private static final Logger SEGURIDAD = LoggerFactory.getLogger("seguridad");
+
     private final AuthService authService;
+    private IntentosLoginService intentosLoginService = new IntentosLoginService();
     private final SecurityContextRepository securityContextRepository =
         new HttpSessionSecurityContextRepository();
 
@@ -47,6 +56,48 @@ public class AuthController {
         }
 
         return "login";
+    }
+
+    @Autowired(required = false)
+    void setIntentosLoginService(IntentosLoginService intentosLoginService) {
+        this.intentosLoginService = intentosLoginService;
+    }
+
+    @GetMapping("/recuperar-contrasena")
+    public String mostrarRecuperar(Model model) {
+        model.addAttribute("recuperar", new RecuperarContrasenaForm());
+        return "recuperar-contrasena";
+    }
+
+    @PostMapping("/recuperar-contrasena")
+    public String recuperarContrasena(
+            @Valid @ModelAttribute("recuperar") RecuperarContrasenaForm formulario,
+            BindingResult resultado,
+            HttpServletRequest request) {
+
+        if (formulario.getContrasena() != null
+                && !formulario.getContrasena().equals(formulario.getConfirmarContrasena())
+                && !resultado.hasFieldErrors("confirmarContrasena")) {
+            resultado.rejectValue("confirmarContrasena", "contrasena.distinta",
+                "Las contraseñas no coinciden");
+        }
+
+        if (resultado.hasErrors()) {
+            return "recuperar-contrasena";
+        }
+
+        if (!authService.restablecerContrasena(formulario)) {
+            SEGURIDAD.warn("Recuperar contraseña fallido: correo={} ip={}",
+                formulario.getCorreo(), request.getRemoteAddr());
+            resultado.reject("datos.incorrectos",
+                "El correo y el teléfono no coinciden con ninguna cuenta.");
+            return "recuperar-contrasena";
+        }
+
+        intentosLoginService.registrarExito(formulario.getCorreo());
+        SEGURIDAD.info("Contraseña restablecida: correo={} ip={}",
+            formulario.getCorreo(), request.getRemoteAddr());
+        return "redirect:/login?restablecida";
     }
 
     @GetMapping("/registro")
