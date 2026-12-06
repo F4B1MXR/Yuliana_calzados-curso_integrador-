@@ -1,6 +1,9 @@
 -- Precios de delivery en Lima según la distancia desde la tienda en Gamarra (La Victoria).
 -- Más cerca de Gamarra, más barato. El administrador puede ajustarlos en Envíos.
 
+-- MySQL Workbench bloquea UPDATE sin clave primaria (safe update mode)
+SET SQL_SAFE_UPDATES = 0;
+
 -- 0 a 5 km desde Gamarra: S/ 8.00
 UPDATE zona_envio SET precio_envio = 8.00 WHERE ciudad_zona = 'Lima' AND distrito_zona IN ('La Victoria', 'Cercado de Lima', 'San Luis', 'Lince', 'Breña', 'El Agustino', 'Rímac');
 
