@@ -857,7 +857,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             if (imagen) {
                 imagen.src = productoSeleccionado.imagen
-                    || "/img/banner-coleccion.png";
+                    || "/img/banner-coleccion.jpg";
                 imagen.alt = productoSeleccionado.nombre;
             }
 

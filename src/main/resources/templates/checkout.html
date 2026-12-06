@@ -49,6 +49,7 @@
               <div th:if="${clienteRegistrado}" class="mb-3" id="opcionesDestinatario"
                    th:data-nombre="${checkoutNombre}"
                    th:data-telefono="${checkoutTelefono}"
+                   th:data-correo="${checkoutCorreo}"
                    th:data-direccion="${checkoutDireccion}">
                 <p class="small text-secondary mb-2">¿Quién recibe el pedido?</p>
                 <div class="btn-group w-100" role="group" aria-label="Datos de envío">
@@ -270,19 +271,23 @@
       }
       const nombre = document.getElementById("nombreCliente");
       const telefono = document.getElementById("telefonoCliente");
+      const correo = document.getElementById("correoCliente");
       const direccion = document.getElementById("direccionCliente");
 
       function aplicar() {
         const propio = document.getElementById("usarMisDatos").checked;
         nombre.readOnly = propio;
         telefono.readOnly = propio;
+        correo.readOnly = propio;
         if (propio) {
           nombre.value = opciones.dataset.nombre || "";
           telefono.value = opciones.dataset.telefono || "";
+          correo.value = opciones.dataset.correo || "";
           direccion.value = opciones.dataset.direccion || "";
         } else {
           nombre.value = "";
           telefono.value = "";
+          correo.value = "";
           direccion.value = "";
           nombre.focus();
         }

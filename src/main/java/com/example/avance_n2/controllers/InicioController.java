@@ -27,7 +27,7 @@ public class InicioController {
         this.productoRepository = productoRepository;
     }
 
-    @GetMapping("/index")
+    @GetMapping({"/", "/index"})
     public String index(Model model) {
         List<ProductoVariacion> variaciones = variacionRepository
             .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ups, algo salió mal | Yuliana Calzados</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<!-- Página de error propia (OWASP A10): no muestra detalles técnicos al usuario -->
+<body class="d-flex align-items-center justify-content-center min-vh-100">
+    <main class="container text-center py-5" style="max-width: 560px;">
+        <a th:href="@{/index}">
+            <img th:src="@{/img/logo.jpeg}" alt="Yuliana Calzados" class="mb-4"
+                 style="width: 170px; height: auto; object-fit: contain;">
+        </a>
+
+        <th:block th:with="codigo=${status != null ? status : 500}">
+            <p class="display-4 fw-bold mb-2" th:text="${codigo}">500</p>
+
+            <h1 class="h4 fw-bold mb-3" th:switch="${codigo}">
+                <span th:case="404">No encontramos esta página</span>
+                <span th:case="403">No tienes permiso para ver esta página</span>
+                <span th:case="400">La solicitud no es válida</span>
+                <span th:case="*">Ups, algo salió mal</span>
+            </h1>
+
+            <p class="text-secondary mb-4" th:if="${codigo == 404}">
+                Es posible que el enlace esté mal escrito o que la página ya no exista.
+            </p>
+            <p class="text-secondary mb-4" th:unless="${codigo == 404}">
+                Ocurrió un problema al procesar tu solicitud. Inténtalo de nuevo en unos minutos.
+            </p>
+        </th:block>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <a th:href="@{/index}" class="btn btn-dark text-white px-4">
+                <i class="bi bi-house me-1"></i>Ir al inicio
+            </a>
+            <a th:href="@{/coleccion}" class="btn px-4"
+               style="background: #fff; color: #3B2F2A; border: 1px solid #3B2F2A;">
+                Ver colección
+            </a>
+        </div>
+    </main>
+</body>
+
+</html>

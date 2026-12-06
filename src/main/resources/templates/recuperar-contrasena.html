@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recuperar contraseña | Yuliana Calzados</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body class="login-body">
+
+  <main class="login-wrapper">
+
+    <!-- Panel visual -->
+    <section class="login-visual d-none d-lg-flex">
+      <div class="login-visual-overlay">
+        <img class="login-img" th:src="@{/img/login_imagen.jpeg}" alt="Yuliana Calzados">
+      </div>
+
+      <div class="login-visual-brand">
+        <img th:src="@{/img/logo.jpeg}" alt="Yuliana Calzados"
+             class="login-logo-badge">
+      </div>
+
+      <div class="login-slogan">
+        <span class="login-slogan-line"></span>
+        <p>cada paso cuenta una historia</p>
+        <span class="login-slogan-line"></span>
+      </div>
+    </section>
+
+    <!-- Formulario -->
+    <section class="login-panel">
+
+      <div class="login-card">
+
+        <div class="text-center mb-4">
+          <img th:src="@{/img/logo.jpeg}" alt="Yuliana Calzados"
+               class="login-logo d-lg-none mx-auto">
+          <h2 class="h3 fw-bold mb-1">Crear nueva contraseña</h2>
+          <p class="text-secondary mb-0">
+            Para clientes: escribe el correo y el teléfono con los que te registraste, y elige tu nueva contraseña.
+          </p>
+        </div>
+
+        <form th:action="@{/recuperar-contrasena}" th:object="${recuperar}" method="post" novalidate>
+
+          <div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert"
+               th:if="${#fields.hasGlobalErrors()}">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span class="small" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</span>
+          </div>
+
+          <div class="mb-3">
+            <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control" id="correo" th:field="*{correo}"
+                     th:classappend="${#fields.hasErrors('correo')} ? 'is-invalid'"
+                     placeholder="nombre@correo.com" autocomplete="username" required>
+            </div>
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></div>
+          </div>
+          <div class="mb-3">
+            <label for="telefono" class="form-label fw-semibold">Teléfono registrado</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+              <input type="tel" class="form-control" id="telefono" th:field="*{telefono}"
+                     th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'"
+                     placeholder="Ej. 987654321" autocomplete="tel" maxlength="9" inputmode="numeric" required>
+            </div>
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+          </div>
+          <div class="mb-3">
+            <label for="contrasena" class="form-label fw-semibold">Nueva contraseña</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-key"></i></span>
+              <input type="password" class="form-control" id="contrasena" th:field="*{contrasena}"
+                     th:classappend="${#fields.hasErrors('contrasena')} ? 'is-invalid'"
+                     placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+              <button class="btn btn-outline-secondary btn-toggle-password" type="button"
+                      data-target="contrasena" aria-label="Mostrar contraseña" aria-pressed="false">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}"></div>
+          </div>
+          <p class="form-text mb-3">Mínimo 8 caracteres, con al menos una mayúscula y un número.</p>
+          <div class="mb-3">
+            <label for="confirmarContrasena" class="form-label fw-semibold">Repite la nueva contraseña</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-key"></i></span>
+              <input type="password" class="form-control" id="confirmarContrasena" th:field="*{confirmarContrasena}"
+                     th:classappend="${#fields.hasErrors('confirmarContrasena')} ? 'is-invalid'"
+                     placeholder="Repite la contraseña" autocomplete="new-password" required>
+              <button class="btn btn-outline-secondary btn-toggle-password" type="button"
+                      data-target="confirmarContrasena" aria-label="Mostrar contraseña" aria-pressed="false">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmarContrasena')}" th:errors="*{confirmarContrasena}"></div>
+          </div>
+
+          <button type="submit" class="btn btn-dark w-100 py-2 login-submit">
+            <i class="bi bi-check2-circle me-1"></i> Guardar nueva contraseña
+          </button>
+
+        </form>
+
+        <div class="text-center mt-4">
+          <a th:href="@{/login}" class="link-secondary small">
+            <i class="bi bi-arrow-left"></i> Volver a iniciar sesión
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+          crossorigin="anonymous"></script>
+
+  <script th:src="@{/js/login.js}"></script>
+  <script th:src="@{/js/chat-faq.js}"></script>
+</body>
+
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ofertas | Yuliana Calzados</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-shell">
+
+        <div th:replace="~{fragmentos/admin-sidebar :: sidebar('ofertas')}"></div>
+
+        <div class="admin-main">
+
+            <div th:replace="~{fragmentos/admin-topbar :: topbar('Ofertas', 'Productos en Ofertas especiales')}"></div>
+
+            <main class="admin-content">
+
+                <div class="mb-4">
+                    <p class="admin-eyebrow text-uppercase small mb-2">TIENDA WEB</p>
+                    <h1 class="h3 fw-bold mb-1">Ofertas especiales</h1>
+                    <p class="text-secondary mb-0">
+                        Los productos que agregues aquí aparecen en "Ofertas especiales" del inicio
+                        con su precio de oferta. El cliente paga el precio de oferta.
+                    </p>
+                </div>
+                <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${error}">
+                    <i class="bi bi-x-circle-fill"></i>
+                    <span th:text="${error}">Error</span>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h6 fw-bold mb-3">Agregar producto a ofertas</h2>
+                        <form th:action="@{/admin/ofertas}" method="post" class="row g-3 align-items-start"
+                              th:if="${!#lists.isEmpty(productosSinOferta)}">
+                            <div class="col-12 col-md-6">
+                                <label for="productoOferta" class="form-label">Producto</label>
+                                <select id="productoOferta" name="idProducto" class="form-select" required>
+                                    <option value="" selected disabled>Elige un producto</option>
+                                    <option th:each="p : ${productosSinOferta}" th:value="${p.idProducto}"
+                                            th:attr="data-precio=${p.precioProd}"
+                                            th:text="|${p.modeloProd} (precio normal S/ ${#numbers.formatDecimal(p.precioProd, 1, 2)})|">
+                                        Producto
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="precioOferta" class="form-label">Precio de oferta</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">S/</span>
+                                    <input id="precioOferta" name="precioOferta" type="number" class="form-control"
+                                           min="0.01" step="0.01" required placeholder="0.00">
+                                </div>
+                                <div class="form-text">Debe ser menor que el precio normal.</div>
+                            </div>
+                            <div class="col-12 col-md-2">
+                                <span class="form-label d-none d-md-block invisible" aria-hidden="true">Agregar</span>
+                                <button type="submit" class="btn btn-dark w-100">
+                                    <i class="bi bi-plus-lg me-1"></i>Agregar
+                                </button>
+                            </div>
+                        </form>
+                        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(productosSinOferta)}">
+                            Todos los productos activos ya están en ofertas.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Precio normal</th>
+                                        <th style="width: 12rem;">Precio de oferta</th>
+                                        <th>Descuento</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p : ${ofertas}">
+                                        <td class="fw-semibold">
+                                            <span th:text="${p.modeloProd}">Producto</span>
+                                            <span class="badge text-bg-warning ms-1" th:unless="${p.ofertaVigente}"
+                                                  title="No se muestra: el precio de oferta debe ser menor que el normal">
+                                                Revisar precio
+                                            </span>
+                                        </td>
+                                        <td th:text="|S/ ${#numbers.formatDecimal(p.precioProd, 1, 2)}|">S/ 0.00</td>
+                                        <td>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">S/</span>
+                                                <input type="number" class="form-control" name="precioOferta"
+                                                       min="0.01" step="0.01" required
+                                                       th:form="${'oferta-' + p.idProducto}"
+                                                       th:value="${p.precioOferta}"
+                                                       th:attr="aria-label=${'Precio de oferta ' + p.modeloProd}">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge text-bg-danger" th:if="${p.ofertaVigente}"
+                                                  th:text="|-${#numbers.formatDecimal((p.precioProd - p.precioOferta) * 100 / p.precioProd, 1, 0)}%|">-10%</span>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <form th:id="${'oferta-' + p.idProducto}" th:action="@{/admin/ofertas}"
+                                                  method="post" class="d-inline">
+                                                <input type="hidden" name="idProducto" th:value="${p.idProducto}">
+                                                <button type="submit" class="btn btn-sm btn-outline-dark" title="Guardar precio">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                            <form th:action="@{/admin/ofertas/{id}/quitar(id=${p.idProducto})}"
+                                                  method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Quitar de ofertas">
+                                                    <i class="bi bi-x-lg"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(ofertas)}">
+                                        <td colspan="5" class="text-center py-5 text-secondary"><div class="tabla-vacia">
+                                            Aún no hay productos en oferta. Agrega uno arriba.</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

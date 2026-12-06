@@ -2,6 +2,10 @@ package com.example.avance_n2.config;
 
 import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.services.AuthService;
+import com.example.avance_n2.services.IntentosLoginService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,25 +14,28 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
-import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
 
 import jakarta.servlet.http.HttpSession;
 
 @Configuration
 public class SecurityConfig {
 
+    // Registro de eventos de seguridad (OWASP A09)
+    private static final Logger SEGURIDAD = LoggerFactory.getLogger("seguridad");
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            AuthenticationSuccessHandler authenticationSuccessHandler)
+            AuthenticationSuccessHandler authenticationSuccessHandler,
+            IntentosLoginService intentosLoginService)
             throws Exception {
 
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/", "/index", "/login", "/registro",
+                    "/", "/index", "/login", "/registro", "/recuperar-contrasena",
                     "/coleccion", "/carrito", "/contacto", "/contacto/gracias",
-                    "/css/**", "/js/**", "/img/**", "/manuales/manual-cliente.pdf",
+                    "/css/**", "/js/**", "/img/**", "/data/**", "/manuales/manual-cliente.pdf",
                     "/uploads/**", "/webjars/**", "/error"
                 ).permitAll()
                 .requestMatchers("/manuales/manual-vendedor.pdf").hasAnyRole("Vendedor", "Administrador")
@@ -52,9 +59,12 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exception -> exception
-                .accessDeniedHandler((request, response, denied) ->
-                    response.sendRedirect(
-                        request.getContextPath() + "/index"))
+                .accessDeniedHandler((request, response, denied) -> {
+                    SEGURIDAD.warn("Acceso denegado: usuario={} ruta={} ip={}",
+                        request.getRemoteUser(), request.getRequestURI(),
+                        request.getRemoteAddr());
+                    response.sendRedirect(request.getContextPath() + "/index");
+                })
             )
             .formLogin(form -> form
                 .loginPage("/login")
@@ -62,11 +72,33 @@ public class SecurityConfig {
                 .usernameParameter("correoUsu")
                 .passwordParameter("contrasenaUsu")
                 .successHandler(authenticationSuccessHandler)
-                .failureHandler(new SimpleUrlAuthenticationFailureHandler(
-                    "/login?error"))
+                .failureHandler((request, response, exception) -> {
+                    String correo = request.getParameter("correoUsu");
+                    String ip = request.getRemoteAddr();
+                    if (intentosLoginService.estaBloqueado(correo)) {
+                        SEGURIDAD.warn("Login rechazado, cuenta bloqueada: correo={} ip={}", correo, ip);
+                        response.sendRedirect(request.getContextPath() + "/login?bloqueado");
+                        return;
+                    }
+                    boolean seBloqueo = intentosLoginService.registrarFallo(correo);
+                    SEGURIDAD.warn("Login fallido: correo={} ip={}", correo, ip);
+                    if (seBloqueo) {
+                        SEGURIDAD.warn("Cuenta bloqueada {} minutos por {} intentos fallidos: correo={} ip={}",
+                            IntentosLoginService.TIEMPO_BLOQUEO.toMinutes(),
+                            IntentosLoginService.MAX_INTENTOS, correo, ip);
+                        response.sendRedirect(request.getContextPath() + "/login?bloqueado");
+                        return;
+                    }
+                    response.sendRedirect(request.getContextPath() + "/login?error");
+                })
             )
             .logout(logout -> logout
                 .logoutUrl("/logout")
+                .addLogoutHandler((request, response, authentication) -> {
+                    if (authentication != null) {
+                        SEGURIDAD.info("Logout: correo={}", authentication.getName());
+                    }
+                })
                 .invalidateHttpSession(true)
                 .clearAuthentication(true)
                 .logoutSuccessUrl("/login?logout")
@@ -82,9 +114,12 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler(
-            AuthService authService) {
+            AuthService authService,
+            IntentosLoginService intentosLoginService) {
         return (request, response, authentication) -> {
             String correo = authentication.getName();
+            intentosLoginService.registrarExito(correo);
+            SEGURIDAD.info("Login correcto: correo={} ip={}", correo, request.getRemoteAddr());
             SesionUsuario usuario =
                 authService.obtenerSesionUsuario(correo);
             HttpSession session = request.getSession();

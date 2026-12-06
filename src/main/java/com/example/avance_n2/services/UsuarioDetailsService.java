@@ -18,9 +18,13 @@ import java.util.Locale;
 public class UsuarioDetailsService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
+    private final IntentosLoginService intentosLoginService;
 
-    public UsuarioDetailsService(UsuarioRepository usuarioRepository) {
+    public UsuarioDetailsService(
+            UsuarioRepository usuarioRepository,
+            IntentosLoginService intentosLoginService) {
         this.usuarioRepository = usuarioRepository;
+        this.intentosLoginService = intentosLoginService;
     }
 
     @Override
@@ -43,7 +47,8 @@ public class UsuarioDetailsService implements UserDetailsService {
             .password(usuario.getContrasenaUsu())
             .authorities(new SimpleGrantedAuthority("ROLE_" + rol))
             .disabled(!activo)
-            .accountLocked(!activo)
+            // Bloqueada si está inactiva o tuvo demasiados intentos fallidos
+            .accountLocked(!activo || intentosLoginService.estaBloqueado(correo))
             .build();
     }
 
