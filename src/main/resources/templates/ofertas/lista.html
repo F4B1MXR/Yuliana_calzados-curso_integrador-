@@ -42,7 +42,7 @@
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4">
                         <h2 class="h6 fw-bold mb-3">Agregar producto a ofertas</h2>
-                        <form th:action="@{/admin/ofertas}" method="post" class="row g-3 align-items-end"
+                        <form th:action="@{/admin/ofertas}" method="post" class="row g-3 align-items-start"
                               th:if="${!#lists.isEmpty(productosSinOferta)}">
                             <div class="col-12 col-md-6">
                                 <label for="productoOferta" class="form-label">Producto</label>
@@ -64,8 +64,9 @@
                                 </div>
                                 <div class="form-text">Debe ser menor que el precio normal.</div>
                             </div>
-                            <div class="col-12 col-md-2 d-grid">
-                                <button type="submit" class="btn btn-dark">
+                            <div class="col-12 col-md-2">
+                                <span class="form-label d-none d-md-block invisible" aria-hidden="true">Agregar</span>
+                                <button type="submit" class="btn btn-dark w-100">
                                     <i class="bi bi-plus-lg me-1"></i>Agregar
                                 </button>
                             </div>
