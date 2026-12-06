@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const API_CARRITO = ID_USUARIO
         ? "/api/carrito/" + ID_USUARIO
         : null;
-    const COSTO_ENVIO = 15;
 
     function encabezadosConCsrf(headers) {
         const token = navbar?.dataset.csrfToken;
@@ -559,7 +558,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // ============================================
 
     function actualizarResumenCarrito(subtotal) {
-        const envio = subtotal > 0 ? COSTO_ENVIO : 0;
+        // El envío depende del distrito, se calcula al momento de pagar
+        const envio = 0;
         const total = subtotal + envio;
 
         const subtotalElemento = document.getElementById("subtotalCarrito");
@@ -571,7 +571,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (envioElemento) {
-            envioElemento.textContent = formatearPrecio(envio);
+            envioElemento.textContent = "Se calcula al pagar";
         }
 
         if (totalElemento) {
@@ -975,8 +975,32 @@ document.addEventListener("DOMContentLoaded", function () {
         actualizarTotalesCheckout(calcularSubtotal(carritoActual));
     }
 
+    // Precio del envío según el tipo de entrega y el distrito elegido
+    function obtenerEnvioSeleccionado() {
+        const recojo = document.getElementById("entregaRecojo");
+        if (recojo && recojo.checked) {
+            return { tipo: "Recojo", costo: 0, listo: true };
+        }
+
+        const zona = document.getElementById("zonaEnvio");
+        const opcion = zona && zona.selectedIndex >= 0
+            ? zona.options[zona.selectedIndex]
+            : null;
+        if (!opcion || !opcion.value) {
+            return { tipo: "Delivery", costo: 0, listo: false };
+        }
+
+        return {
+            tipo: "Delivery",
+            costo: Number(opcion.dataset.precio),
+            listo: true,
+            idZona: Number(opcion.value)
+        };
+    }
+
     function actualizarTotalesCheckout(subtotal) {
-        const envio = subtotal > 0 ? COSTO_ENVIO : 0;
+        const seleccion = obtenerEnvioSeleccionado();
+        const envio = subtotal > 0 ? seleccion.costo : 0;
         const total = subtotal + envio;
 
         const subtotalElemento = document.getElementById("subtotalCheckout");
@@ -988,7 +1012,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (envioElemento) {
-            envioElemento.textContent = formatearPrecio(envio);
+            envioElemento.textContent = seleccion.listo
+                ? (seleccion.tipo === "Recojo" ? "Gratis" : formatearPrecio(envio))
+                : "Elige tu distrito";
+        }
+
+        const etiquetaEnvio = document.getElementById("etiquetaEnvioCheckout");
+        if (etiquetaEnvio) {
+            etiquetaEnvio.textContent = seleccion.tipo === "Recojo"
+                ? "Recojo en tienda"
+                : "Envío a domicilio";
         }
 
         if (totalElemento) {
@@ -1001,6 +1034,60 @@ document.addEventListener("DOMContentLoaded", function () {
     // ============================================
 
     const formularioCheckout = document.getElementById("formCheckout");
+
+    // Delivery / recojo: muestra los campos que corresponden y recalcula el envío
+    function configurarEntrega() {
+        const ciudad = document.getElementById("departamentoCliente");
+        const zona = document.getElementById("zonaEnvio");
+        const radios = document.querySelectorAll('input[name="tipoEntrega"]');
+        if (!ciudad || !zona || radios.length === 0) {
+            return;
+        }
+
+        function filtrarDistritos() {
+            const ciudadElegida = ciudad.value;
+            Array.from(zona.options).forEach(function (opcion) {
+                if (!opcion.value) {
+                    opcion.textContent = ciudadElegida
+                        ? "Selecciona tu distrito..."
+                        : "Primero elige la ciudad...";
+                    return;
+                }
+                opcion.hidden = opcion.dataset.ciudad !== ciudadElegida;
+            });
+            zona.value = "";
+            zona.disabled = !ciudadElegida
+                || document.getElementById("entregaRecojo").checked;
+            actualizarTotalesCheckout(calcularSubtotal(carritoActual));
+        }
+
+        function aplicarTipoEntrega() {
+            const recojo = document.getElementById("entregaRecojo").checked;
+            document.querySelectorAll(".campo-delivery").forEach(function (campo) {
+                campo.classList.toggle("d-none", recojo);
+                campo.querySelectorAll("input, select").forEach(function (control) {
+                    control.disabled = recojo
+                        || (control === zona && !ciudad.value);
+                });
+            });
+            const infoRecojo = document.getElementById("infoRecojo");
+            if (infoRecojo) {
+                infoRecojo.classList.toggle("d-none", !recojo);
+            }
+            actualizarTotalesCheckout(calcularSubtotal(carritoActual));
+        }
+
+        ciudad.addEventListener("change", filtrarDistritos);
+        zona.addEventListener("change", function () {
+            actualizarTotalesCheckout(calcularSubtotal(carritoActual));
+        });
+        radios.forEach(function (radio) {
+            radio.addEventListener("change", aplicarTipoEntrega);
+        });
+        aplicarTipoEntrega();
+    }
+
+    configurarEntrega();
 
     if (formularioCheckout) {
         formularioCheckout.addEventListener("submit", async function (evento) {
@@ -1056,8 +1143,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 const correo =
                     document.getElementById("correoCliente").value.trim();
 
-                const departamento =
-                    document.getElementById("departamentoCliente").value;
+                const entrega = obtenerEnvioSeleccionado();
+                const departamento = entrega.tipo === "Recojo"
+                    ? ""
+                    : document.getElementById("departamentoCliente").value;
 
                 const direccion =
                     document.getElementById("direccionCliente").value.trim();
@@ -1087,6 +1176,8 @@ document.addEventListener("DOMContentLoaded", function () {
                             departamento: departamento,
                             referencia: referencia,
                             metodoPago: opcionPago.value,
+                            tipoEntrega: entrega.tipo,
+                            idZona: entrega.idZona || null,
                             otroDestinatario: Boolean(
                                 document.getElementById("otroDestinatario")
                                 && document.getElementById("otroDestinatario").checked
@@ -1100,8 +1191,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 const resultado = await procesarRespuesta(respuestaCompra);
 
                 // Solo llegamos aquí si Spring Boot registró la compra
-                const subtotal = calcularSubtotal(productosPedido);
-                const envio = subtotal > 0 ? COSTO_ENVIO : 0;
+                const subtotal = resultado.subtotal != null
+                    ? Number(resultado.subtotal)
+                    : calcularSubtotal(productosPedido);
+                const envio = Number(resultado.costoEnvio || 0);
 
                 const pedido = {
                     numero: "YUL-" + resultado.idVentaWeb,
@@ -1111,7 +1204,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     telefono: telefono,
                     correo: correo,
                     departamento: departamento,
-                    direccion: direccion,
+                    tipoEntrega: entrega.tipo,
+                    direccion: entrega.tipo === "Recojo"
+                        ? "Recojo en tienda - Trujillo"
+                        : direccion,
                     referencia: referencia,
                     metodoPago: opcionPago.value,
                     productos: productosPedido,
@@ -1250,7 +1346,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (direccionEntrega) {
                 direccionEntrega.textContent =
-                    pedido.direccion + ", " + pedido.departamento;
+                    pedido.direccion
+                    + (pedido.departamento ? ", " + pedido.departamento : "");
             }
 
             if (metodoPago) {

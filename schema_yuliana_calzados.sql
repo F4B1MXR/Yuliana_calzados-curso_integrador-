@@ -151,6 +151,16 @@ CREATE TABLE IF NOT EXISTS venta_fisica (
         ON DELETE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS zona_envio (
+    id_zona INT AUTO_INCREMENT PRIMARY KEY,
+    ciudad_zona VARCHAR(30) NOT NULL,
+    distrito_zona VARCHAR(80) NOT NULL,
+    precio_envio DECIMAL(10,2) NOT NULL,
+    activo_zona BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_zona_envio UNIQUE (ciudad_zona, distrito_zona),
+    CONSTRAINT chk_zona_precio CHECK (precio_envio >= 0)
+);
+
 CREATE TABLE IF NOT EXISTS venta_web (
     id_venta_web INT AUTO_INCREMENT PRIMARY KEY,
     id_carrito INT NOT NULL UNIQUE,
@@ -166,8 +176,16 @@ CREATE TABLE IF NOT EXISTS venta_web (
         'Pendiente', 'En preparación', 'Enviado',
         'Entregado', 'Cancelado', 'Anulado'
     ) NOT NULL DEFAULT 'Pendiente',
+    tipo_entrega_web ENUM('Delivery', 'Recojo') NOT NULL DEFAULT 'Delivery',
+    id_zona INT NULL,
+    costo_envio_web DECIMAL(10,2) NOT NULL DEFAULT 0,
     total_vent_web DECIMAL(10,2) NOT NULL,
     CONSTRAINT chk_venta_web_total CHECK (total_vent_web >= 0),
+    CONSTRAINT fk_venta_web_zona
+        FOREIGN KEY (id_zona)
+        REFERENCES zona_envio(id_zona)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
     CONSTRAINT fk_venta_web_carrito
         FOREIGN KEY (id_carrito)
         REFERENCES Carrito(id_carrito)

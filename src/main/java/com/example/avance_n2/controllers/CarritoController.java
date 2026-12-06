@@ -2,7 +2,10 @@ package com.example.avance_n2.controllers;
 
 import com.example.avance_n2.models.Cliente;
 import com.example.avance_n2.models.SesionUsuario;
+import com.example.avance_n2.models.ZonaEnvio;
 import com.example.avance_n2.repository.ClienteRepository;
+import com.example.avance_n2.repository.ZonaEnvioRepository;
+import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -14,9 +17,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class CarritoController {
 
     private final ClienteRepository clienteRepository;
+    private final ZonaEnvioRepository zonaEnvioRepository;
 
-    public CarritoController(ClienteRepository clienteRepository) {
+    public CarritoController(
+            ClienteRepository clienteRepository,
+            ZonaEnvioRepository zonaEnvioRepository) {
         this.clienteRepository = clienteRepository;
+        this.zonaEnvioRepository = zonaEnvioRepository;
     }
     
     @GetMapping("/carrito")
@@ -32,6 +39,15 @@ public class CarritoController {
             && "Cliente".equals(usuario.getRol());
 
         model.addAttribute("clienteRegistrado", clienteRegistrado);
+
+        // Distritos con delivery y su precio, leídos de la BD
+        List<ZonaEnvio> zonas =
+            zonaEnvioRepository.findByActivoTrueOrderByCiudadAscDistritoAsc();
+        model.addAttribute("zonasEnvio", zonas);
+        model.addAttribute(
+            "ciudadesEnvio",
+            zonas.stream().map(ZonaEnvio::getCiudad).distinct().toList()
+        );
         model.addAttribute(
             "checkoutIdUsuario",
             usuario == null ? "" : usuario.getIdUsuario()

@@ -93,21 +93,61 @@
                   </div>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-12">
+                  <label class="form-label d-block">Tipo de entrega</label>
+                  <div class="btn-group w-100 mb-2" role="group" aria-label="Tipo de entrega">
+                    <input type="radio" class="btn-check" name="tipoEntrega" id="entregaDelivery"
+                           value="Delivery" autocomplete="off" checked>
+                    <label class="btn btn-outline-dark" for="entregaDelivery">
+                      <i class="bi bi-truck me-1"></i>Delivery a domicilio
+                    </label>
+                    <input type="radio" class="btn-check" name="tipoEntrega" id="entregaRecojo"
+                           value="Recojo" autocomplete="off">
+                    <label class="btn btn-outline-dark" for="entregaRecojo">
+                      <i class="bi bi-shop me-1"></i>Recojo en tienda (gratis)
+                    </label>
+                  </div>
+                  <div class="form-text mb-3">
+                    Hacemos delivery en Lima y Trujillo. El precio depende de tu distrito.
+                  </div>
+                </div>
+
+                <div class="col-12 d-none" id="infoRecojo">
+                  <div class="alert alert-light border mb-3">
+                    <i class="bi bi-shop me-1"></i>
+                    Recoge tu pedido en nuestra tienda de <strong>Trujillo</strong>.
+                    Te avisaremos por WhatsApp cuando esté listo.
+                  </div>
+                </div>
+
+                <div class="col-md-6 campo-delivery">
                   <div class="mb-3">
-                    <label for="departamentoCliente" class="form-label">Ciudad / Departamento</label>
+                    <label for="departamentoCliente" class="form-label">Ciudad</label>
                     <select class="form-select" id="departamentoCliente" name="departamento" required>
                       <option value="" selected disabled>Selecciona tu ciudad...</option>
-                      <option value="trujillo">Trujillo</option>
-                      <option value="lima">Lima</option>
-                      <option value="arequipa">Arequipa</option>
-                      <option value="chiclayo">Chiclayo</option>
-                      <option value="otra">Otra provincia</option>
+                      <option th:each="ciudad : ${ciudadesEnvio}" th:value="${ciudad}" th:text="${ciudad}">Trujillo</option>
                     </select>
                   </div>
                 </div>
 
-                <div class="col-12">
+                <div class="col-md-6 campo-delivery">
+                  <div class="mb-3">
+                    <label for="zonaEnvio" class="form-label">Distrito</label>
+                    <select class="form-select" id="zonaEnvio" name="idZona" required disabled>
+                      <option value="" selected disabled>Primero elige la ciudad...</option>
+                      <option th:each="zona : ${zonasEnvio}"
+                              th:value="${zona.idZona}"
+                              th:data-ciudad="${zona.ciudad}"
+                              th:data-precio="${zona.precioEnvio}"
+                              th:text="${zona.distrito + ' - S/ ' + #numbers.formatDecimal(zona.precioEnvio, 1, 2)}"
+                              hidden>
+                        Distrito
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12 campo-delivery">
                   <div class="mb-3">
                     <label for="direccionCliente" class="form-label">Dirección de entrega</label>
                     <input type="text" class="form-control" id="direccionCliente" name="direccion" placeholder="Av. España 123, Dpto / Casa"
@@ -115,7 +155,7 @@
                   </div>
                 </div>
 
-                <div class="col-12">
+                <div class="col-12 campo-delivery">
                   <div class="mb-3">
                     <label for="referenciaCliente" class="form-label">Referencia de ubicación (Opcional)</label>
                     <input type="text" class="form-control" id="referenciaCliente" name="referencia" placeholder="Frente al parque / Portón blanco">
@@ -178,8 +218,8 @@
                   <span id="subtotalCheckout">S/ 0.00</span>
                 </li>
                 <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
-                  Envío a domicilio
-                  <span id="envioCheckout">S/ 0.00</span>
+                  <span id="etiquetaEnvioCheckout">Envío</span>
+                  <span id="envioCheckout">Elige tu distrito</span>
                 </li>
                 <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0 fw-bold fs-5 border-top pt-3">
                   Total
