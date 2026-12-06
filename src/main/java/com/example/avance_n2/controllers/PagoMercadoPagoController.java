@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 // Pago en línea de pedidos web con Mercado Pago
 @Controller
@@ -46,7 +47,9 @@ public class PagoMercadoPagoController {
         }
 
         try {
-            return "redirect:" + mercadoPagoService.crearEnlaceDePago(venta);
+            String urlTienda = ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .build().toUriString();
+            return "redirect:" + mercadoPagoService.crearEnlaceDePago(venta, urlTienda);
         } catch (RestClientException | IllegalStateException ex) {
             log.warn("No se pudo crear el pago de YUL-{}", idVentaWeb, ex);
             redirectAttributes.addFlashAttribute(
@@ -55,18 +58,47 @@ public class PagoMercadoPagoController {
         }
     }
 
-    // Mercado Pago regresa aquí después del pago (si hay URL pública configurada)
+    // Mercado Pago regresa aquí después del pago ("Volver al sitio").
+    // Si el pago se aprobó, muestra la boleta del pedido.
     @GetMapping("/retorno")
     public String retorno(
             @RequestParam(name = "external_reference", required = false) String referencia,
+            @RequestParam(name = "status", required = false) String estadoMp,
             @SessionAttribute(name = "usuarioSesion", required = false) SesionUsuario usuario,
             RedirectAttributes redirectAttributes) {
 
         Integer idVentaWeb = idDesdeReferencia(referencia);
-        if (idVentaWeb == null) {
+        VentaWeb venta = idVentaWeb == null ? null : pedidoDelCliente(idVentaWeb, usuario);
+        if (venta == null) {
             return MIS_PEDIDOS;
         }
-        return verificar(idVentaWeb, usuario, redirectAttributes);
+
+        boolean pagado = "Pagado".equals(venta.getEstadoPagoWeb());
+        if (!pagado && mercadoPagoService.estaConfigurado()
+                && mercadoPagoService.tienePagoAprobado(venta)) {
+            MercadoPagoService.marcarComoPagado(venta);
+            ventaWebRepository.save(venta);
+            pagado = true;
+        }
+
+        // Mercado Pago a veces tarda unos segundos en mostrar el pago en su búsqueda;
+        // si ya dijo "approved", mostramos la boleta y el panel lo confirmará después
+        if (pagado || "approved".equals(estadoMp)) {
+            return "redirect:/confirmacion?pedido=" + MercadoPagoService.referenciaDe(venta);
+        }
+
+        if ("pending".equals(estadoMp) || "in_process".equals(estadoMp)) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajePago",
+                    "Tu pago del pedido " + MercadoPagoService.referenciaDe(venta)
+                            + " está pendiente. Cuando se complete, pulsa \"Ya pagué, verificar pago\".");
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "errorPago",
+                    "El pago del pedido " + MercadoPagoService.referenciaDe(venta)
+                            + " no se completó. Puedes intentarlo de nuevo con \"Pagar con Mercado Pago\".");
+        }
+        return MIS_PEDIDOS;
     }
 
     // Consulta en Mercado Pago si el pedido ya se pagó y actualiza la BD

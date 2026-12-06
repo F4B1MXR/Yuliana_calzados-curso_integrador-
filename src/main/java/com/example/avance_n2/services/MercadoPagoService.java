@@ -54,6 +54,29 @@ public class MercadoPagoService {
 
     // Crea la preferencia de pago y devuelve el enlace para pagar
     public String crearEnlaceDePago(VentaWeb venta) {
+        return crearEnlaceDePago(venta, null);
+    }
+
+    // urlTienda: dirección de la tienda (por ejemplo http://localhost:8080),
+    // para que Mercado Pago muestre el botón "Volver al sitio" después de pagar
+    public String crearEnlaceDePago(VentaWeb venta, String urlTienda) {
+        String base = !urlPublica.isEmpty()
+                ? urlPublica
+                : (urlTienda == null ? "" : urlTienda.trim().replaceAll("/+$", ""));
+
+        if (base.isEmpty()) {
+            return pedirEnlace(venta, null);
+        }
+        try {
+            return pedirEnlace(venta, base);
+        } catch (RestClientException ex) {
+            // Si Mercado Pago no acepta la dirección de retorno, se paga igual sin ella
+            log.warn("Mercado Pago no aceptó la URL de retorno {}; se crea el pago sin ella", base, ex);
+            return pedirEnlace(venta, null);
+        }
+    }
+
+    private String pedirEnlace(VentaWeb venta, String base) {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", referenciaDe(venta));
         item.put("title", "Pedido " + referenciaDe(venta) + " - Yuliana Calzados");
@@ -66,15 +89,17 @@ public class MercadoPagoService {
         preferencia.put("external_reference", referenciaDe(venta));
         preferencia.put("statement_descriptor", "YULIANA CALZADOS");
 
-        // Mercado Pago no acepta "localhost" como URL de retorno.
-        // Si hay una URL pública (por ejemplo de ngrok), se usa para volver a la tienda.
-        if (!urlPublica.isEmpty()) {
-            String retorno = urlPublica + "/pagos/mercadopago/retorno";
+        if (base != null) {
+            String retorno = base + "/pagos/mercadopago/retorno";
             preferencia.put("back_urls", Map.of(
                     "success", retorno,
                     "pending", retorno,
                     "failure", retorno));
-            preferencia.put("auto_return", "approved");
+            // Volver solo de forma automática necesita una dirección pública (https);
+            // en localhost Mercado Pago muestra el botón "Volver al sitio"
+            if (base.startsWith("https://")) {
+                preferencia.put("auto_return", "approved");
+            }
         }
 
         Map<?, ?> respuesta = restClient.post()
@@ -92,7 +117,6 @@ public class MercadoPagoService {
         return enlace.toString();
     }
 
-    // Busca en Mercado Pago si el pedido tiene un pago aprobado
     // Deja el pedido como pagado; si aún estaba "Pendiente", pasa a "En preparación"
     public static void marcarComoPagado(VentaWeb venta) {
         venta.setEstadoPagoWeb("Pagado");

@@ -1277,6 +1277,20 @@ document.addEventListener("DOMContentLoaded", function () {
         try {
             const pedido = JSON.parse(pedidoGuardado);
 
+            // Al volver de Mercado Pago llega ?pedido=YUL-N; si la boleta guardada
+            // es de otro pedido, mostramos solo el número y el enlace a Mis pedidos
+            const pedidoUrl = new URLSearchParams(window.location.search).get("pedido");
+            if (pedidoUrl && pedidoUrl !== pedido.numero) {
+                numeroPedido.textContent = "#" + pedidoUrl;
+                const contenedor = document.getElementById("productosConfirmacion");
+                if (contenedor) {
+                    contenedor.innerHTML =
+                        '<p class="text-muted mb-0">Tu pago se registró. Puedes ver el detalle del pedido en ' +
+                        '<a class="text-dark fw-semibold text-decoration-underline" href="/mi-perfil#mis-pedidos">Mis pedidos</a>.</p>';
+                }
+                return;
+            }
+
             numeroPedido.textContent = "#" + pedido.numero;
 
             const contenedorProductos =
