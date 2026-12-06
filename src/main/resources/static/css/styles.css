@@ -1196,3 +1196,12 @@ i:hover{
         margin-bottom: 0.5rem;
     }
 }
+
+/* Celular: los indicadores del carrusel van sobre la imagen y no tapan el botón */
+@media (max-width: 572px) {
+    #carouselExampleIndicators .carousel-indicators {
+        top: 190px;
+        bottom: auto;
+        margin-bottom: 0;
+    }
+}

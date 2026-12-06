@@ -226,4 +226,23 @@
         bottom: 64px;
         height: min(500px, calc(100vh - 96px));
     }
+
+    /* En celular el botón es solo un círculo para no tapar el contenido */
+    .chat-faq-launcher {
+        width: 52px;
+        height: 52px;
+        min-height: 52px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .chat-faq-launcher span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
 }
