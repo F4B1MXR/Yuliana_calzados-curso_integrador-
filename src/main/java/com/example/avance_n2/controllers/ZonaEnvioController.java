@@ -15,7 +15,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin/zonas-envio")
 public class ZonaEnvioController {
 
-    static final List<String> CIUDADES = List.of("Lima", "Trujillo");
+    static final List<String> CIUDADES = List.of(
+            "Lima", "Trujillo",
+            "Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Cusco", "Huancavelica", "Huánuco", "Ica", "Junín", "La Libertad (provincias)", "Lambayeque", "Lima (provincias)", "Loreto", "Madre de Dios", "Moquegua", "Pasco", "Piura", "Puno", "San Martín", "Tacna", "Tumbes", "Ucayali");
 
     private final ZonaEnvioRepository zonaEnvioRepository;
 

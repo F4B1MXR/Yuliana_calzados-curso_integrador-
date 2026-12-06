@@ -1055,8 +1055,8 @@ document.addEventListener("DOMContentLoaded", function () {
             Array.from(zona.options).forEach(function (opcion) {
                 if (!opcion.value) {
                     opcion.textContent = ciudadElegida
-                        ? "Selecciona tu distrito..."
-                        : "Primero elige la ciudad...";
+                        ? "Selecciona tu distrito o zona..."
+                        : "Primero elige la ciudad o región...";
                     return;
                 }
                 opcion.hidden = opcion.dataset.ciudad !== ciudadElegida;
@@ -1064,6 +1064,14 @@ document.addEventListener("DOMContentLoaded", function () {
             zona.value = "";
             zona.disabled = !ciudadElegida
                 || document.getElementById("entregaRecojo").checked;
+
+            // Si la región tiene una sola zona (envío por agencia), se elige sola
+            const opcionesRegion = Array.from(zona.options).filter(function (opcion) {
+                return opcion.value && !opcion.hidden;
+            });
+            if (opcionesRegion.length === 1) {
+                zona.value = opcionesRegion[0].value;
+            }
             actualizarTotalesCheckout(calcularSubtotal(carritoActual));
         }
 

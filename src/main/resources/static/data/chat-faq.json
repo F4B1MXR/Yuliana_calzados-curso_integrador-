@@ -14,14 +14,14 @@
       "label": "Envíos",
       "question": "¿A qué lugares realizan envíos?",
       "keywords": ["envío", "envíos", "entrega", "delivery", "despacho", "demora"],
-      "answer": "Realizamos envíos a Trujillo, Lima, Arequipa, Chiclayo y otras provincias. El costo y el plazo dependen de tu ubicación; podrás revisar el costo durante el proceso de compra."
+      "answer": "Hacemos delivery a todo el Perú. En Lima y Trujillo el precio depende de tu distrito y a otras regiones enviamos por agencia. También puedes recoger gratis en nuestra sede de Trujillo o de Lima. Verás el costo exacto al pagar."
     },
     {
       "id": "pagos",
       "label": "Formas de pago",
       "question": "¿Qué formas de pago aceptan?",
       "keywords": ["pago", "pagos", "tarjeta", "visa", "mastercard", "yape", "plin", "transferencia"],
-      "answer": "Aceptamos Yape, Plin y transferencias bancarias por BCP e Interbank corroboras tu pago enviandolo a nuestro whatsapp al 960 395 394."
+      "answer": "Pagas en línea con Mercado Pago. Desde ahí puedes usar tarjeta de crédito o débito, Yape, banca por internet (BCP, BBVA, Interbank) o PagoEfectivo."
     },
     {
       "id": "pedido",

@@ -51,7 +51,14 @@ public class CarritoController {
         model.addAttribute("zonasEnvio", zonas);
         model.addAttribute(
             "ciudadesEnvio",
-            zonas.stream().map(ZonaEnvio::getCiudad).distinct().toList()
+            zonas.stream()
+                .map(ZonaEnvio::getCiudad)
+                .distinct()
+                // Lima y Trujillo primero, luego las demás regiones
+                .sorted(java.util.Comparator
+                    .comparingInt((String c) -> c.equals("Lima") ? 0 : c.equals("Trujillo") ? 1 : 2)
+                    .thenComparing(java.text.Collator.getInstance(new java.util.Locale("es", "PE"))))
+                .toList()
         );
         model.addAttribute(
             "checkoutIdUsuario",

@@ -247,18 +247,8 @@ public class VentaWebController {
                 ? ""
                 : solicitud.getMetodoPago()) {
 
-            case "Tarjeta de Crédito / Débito":
-                metodoPago = "Tarjeta";
-                break;
-
-            case "Yape / Plin":
-                metodoPago = "Yape_Plin";
-                break;
-
-            case "Transferencia Bancaria":
-                metodoPago = "Transferencia";
-                break;
-
+            // La tienda cobra solo con Mercado Pago (ahí el cliente elige
+            // tarjeta, Yape, banca por internet o PagoEfectivo)
             case "Mercado Pago":
                 if (!mercadoPagoService.estaConfigurado()) {
                     throw new ResponseStatusException(

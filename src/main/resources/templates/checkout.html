@@ -108,7 +108,7 @@
                     </label>
                   </div>
                   <div class="form-text mb-3">
-                    Hacemos delivery en Lima y Trujillo. El precio depende de tu distrito.
+                    Hacemos delivery a todo el Perú. En Lima y Trujillo el precio depende de tu distrito; a otras regiones enviamos por agencia.
                   </div>
                 </div>
 
@@ -129,9 +129,9 @@
                 </div>
                 <div class="col-md-6 campo-delivery">
                   <div class="mb-3">
-                    <label for="departamentoCliente" class="form-label">Ciudad</label>
+                    <label for="departamentoCliente" class="form-label">Ciudad / región</label>
                     <select class="form-select" id="departamentoCliente" name="departamento" required>
-                      <option value="" selected disabled>Selecciona tu ciudad...</option>
+                      <option value="" selected disabled>Selecciona tu ciudad o región...</option>
                       <option th:each="ciudad : ${ciudadesEnvio}" th:value="${ciudad}" th:text="${ciudad}">Trujillo</option>
                     </select>
                   </div>
@@ -139,9 +139,9 @@
 
                 <div class="col-md-6 campo-delivery">
                   <div class="mb-3">
-                    <label for="zonaEnvio" class="form-label">Distrito</label>
+                    <label for="zonaEnvio" class="form-label">Distrito / zona</label>
                     <select class="form-select" id="zonaEnvio" name="idZona" required disabled>
-                      <option value="" selected disabled>Primero elige la ciudad...</option>
+                      <option value="" selected disabled>Primero elige la ciudad o región...</option>
                       <option th:each="zona : ${zonasEnvio}"
                               th:value="${zona.idZona}"
                               th:data-ciudad="${zona.ciudad}"
@@ -178,36 +178,24 @@
             <div class="card-body p-4">
               <h5 class="card-title fw-bold mb-3"><i class="bi bi-credit-card me-2"></i>Método de Pago</h5>
 
-              <div class="mb-3">
-                <div class="form-check mb-3 p-3 border rounded" th:if="${mercadoPagoActivo}">
+              <div class="mb-1">
+                <div class="form-check mb-0 p-3 border rounded">
                   <input class="form-check-input ms-0 me-2" type="radio" name="metodoPagoCheckout" id="pagoMercadoPagoCheckout" value="Mercado Pago" checked required>
                   <label class="form-check-label fw-semibold" for="pagoMercadoPagoCheckout">
-                    Pagar en línea con Mercado Pago
+                    Pagar con Mercado Pago
                   </label>
-                  <div class="form-text">Tarjeta de crédito o débito, Yape y más. Te llevaremos a la página segura de Mercado Pago.</div>
+                  <div class="form-text mb-2">
+                    Te llevaremos a la página segura de Mercado Pago. Desde ahí puedes pagar con:
+                  </div>
+                  <div class="d-flex flex-wrap gap-2 small">
+                    <span class="badge rounded-pill text-bg-light border fw-normal"><i class="bi bi-credit-card me-1"></i>Tarjeta de crédito o débito</span>
+                    <span class="badge rounded-pill text-bg-light border fw-normal"><i class="bi bi-phone me-1"></i>Yape</span>
+                    <span class="badge rounded-pill text-bg-light border fw-normal"><i class="bi bi-bank me-1"></i>Banca por internet y agentes (BCP, BBVA, Interbank)</span>
+                    <span class="badge rounded-pill text-bg-light border fw-normal"><i class="bi bi-cash-coin me-1"></i>PagoEfectivo</span>
+                  </div>
                 </div>
-
-                <div class="form-check mb-3">
-                  <input class="form-check-input" type="radio" name="metodoPagoCheckout" id="pagoTarjetaCheckout" value="Tarjeta de Crédito / Débito" th:checked="${!mercadoPagoActivo}" required>
-                  <label class="form-check-label fw-semibold" for="pagoTarjetaCheckout">
-                    Tarjeta de Crédito / Débito
-                  </label>
-                  <div class="form-text">Aceptamos Visa, Mastercard, American Express y Diners.</div>
-                </div>
-
-                <div class="form-check mb-3">
-                  <input class="form-check-input" type="radio" name="metodoPagoCheckout" id="pagoYapeCheckout"  value="Yape / Plin" required>
-                  <label class="form-check-label fw-semibold" for="pagoYapeCheckout">
-                    Yape / Plin (Billeteras Digitales)
-                  </label>
-                  <div class="form-text">Te mostraremos el código QR o número de destino al confirmar.</div>
-                </div>
-
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="metodoPagoCheckout" id="pagoTransferenciaCheckout" value="Transferencia Bancaria" required>
-                  <label class="form-check-label fw-semibold" for="pagoTransferenciaCheckout">
-                    Transferencia Bancaria (BCP / Interbank)
-                  </label>
+                <div class="alert alert-warning small mt-3 mb-0" th:unless="${mercadoPagoActivo}">
+                  El pago en línea no está disponible en este momento. Inténtalo más tarde.
                 </div>
               </div>
 

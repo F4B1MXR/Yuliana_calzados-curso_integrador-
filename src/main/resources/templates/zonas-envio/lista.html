@@ -22,7 +22,7 @@
 
         <div class="admin-main">
 
-            <div th:replace="~{fragmentos/admin-topbar :: topbar('Precios de envío', 'Distritos con delivery en Lima y Trujillo')}"></div>
+            <div th:replace="~{fragmentos/admin-topbar :: topbar('Precios de envío', 'Delivery por distrito y por región')}"></div>
 
             <main class="admin-content">
 
@@ -44,7 +44,7 @@
                         <h2 class="h6 fw-bold mb-3">Agregar distrito</h2>
                         <form th:action="@{/admin/zonas-envio}" method="post" class="row g-3 align-items-end">
                             <div class="col-12 col-md-3">
-                                <label for="ciudadNueva" class="form-label">Ciudad</label>
+                                <label for="ciudadNueva" class="form-label">Ciudad / región</label>
                                 <select id="ciudadNueva" name="ciudad" class="form-select" required>
                                     <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}">Lima</option>
                                 </select>
