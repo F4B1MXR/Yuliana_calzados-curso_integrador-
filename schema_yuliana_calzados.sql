@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS Cliente (
     nombre_cli VARCHAR(100) NOT NULL,
     apellido_cli VARCHAR(100),
     telefono_cli VARCHAR(9),
+    direccion_cli VARCHAR(255) NULL,
     CONSTRAINT fk_cliente_usuario
         FOREIGN KEY (id_cliente)
         REFERENCES Usuarios(id_usuario)
@@ -43,6 +44,8 @@ CREATE TABLE IF NOT EXISTS productos (
     imagen_prod VARCHAR(255) NULL,
     estado_prod ENUM('Activo', 'Descontinuado') NOT NULL DEFAULT 'Activo',
     precio_prod DECIMAL(10,2) NOT NULL,
+    en_oferta BOOLEAN NOT NULL DEFAULT FALSE,
+    precio_oferta DECIMAL(10,2) NULL,
     id_categoria INT NOT NULL,
     CONSTRAINT chk_producto_precio CHECK (precio_prod > 0),
     CONSTRAINT fk_producto_categoria

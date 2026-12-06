@@ -104,6 +104,20 @@
             <div class="text-danger small mt-1" th:errors="*{telefono}"></div>
           </div>
 
+          <div class="mb-4">
+            <label for="direccion" class="form-label fw-semibold">
+              Dirección de entrega <span class="text-secondary fw-normal">(opcional)</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+              <input type="text" class="form-control" id="direccion" th:field="*{direccion}"
+                     placeholder="Av. España 123, Dpto / Casa" autocomplete="street-address"
+                     maxlength="255">
+            </div>
+            <div class="form-text">La usaremos para completar tus compras más rápido.</div>
+            <div class="text-danger small mt-1" th:errors="*{direccion}"></div>
+          </div>
+
           <button type="submit" class="btn btn-dark w-100 py-2 login-submit">
             <i class="bi bi-person-check me-1"></i> Crear cuenta
           </button>

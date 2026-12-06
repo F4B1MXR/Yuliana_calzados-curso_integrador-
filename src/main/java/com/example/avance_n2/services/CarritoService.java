@@ -253,7 +253,7 @@ public class CarritoService {
         for (DetalleCarrito detalle : detalles) {
 
             BigDecimal precio =
-                detalle.getVariacion().getProducto().getPrecioProd();
+                detalle.getVariacion().getProducto().getPrecioVenta();
 
             BigDecimal subtotal = precio.multiply(
                 BigDecimal.valueOf(detalle.getCantidad())

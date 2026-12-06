@@ -171,6 +171,24 @@
                              th:errors="*{telefono}">
                         </div>
                     </div>
+
+                    <div class="col-12">
+                        <label for="direccion" class="form-label">Dirección de entrega</label>
+                        <input id="direccion"
+                               type="text"
+                               th:field="*{direccion}"
+                               class="form-control"
+                               maxlength="255"
+                               placeholder="Av. España 123, Dpto / Casa"
+                               autocomplete="street-address"
+                               th:classappend="${#fields.hasErrors('direccion')}
+                                   ? 'is-invalid' : ''">
+                        <div class="form-text">Se usará al elegir "Usar mis datos" en el pago.</div>
+                        <div class="invalid-feedback d-block"
+                             th:if="${#fields.hasErrors('direccion')}"
+                             th:errors="*{direccion}">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="perfil-password-section">
@@ -476,6 +494,16 @@
         if (pestanaInicial) {
             activarPestanaPerfil(pestanaInicial);
         }
+
+        // "Mis pedidos" del menú funciona aunque ya estés en Mi perfil
+        window.addEventListener("hashchange", () => {
+            const tab = window.location.hash === "#mis-pedidos"
+                ? document.getElementById("mis-pedidos-tab")
+                : document.getElementById("mis-datos-tab");
+            if (tab) {
+                activarPestanaPerfil(tab);
+            }
+        });
     </script>
 </body>
 </html>

@@ -52,6 +52,7 @@ public class CarritoController {
 
             model.addAttribute("checkoutNombre", nombreCompleto);
             model.addAttribute("checkoutTelefono", cliente.getTelefonoCli());
+            model.addAttribute("checkoutDireccion", cliente.getDireccionCli());
             model.addAttribute(
                 "checkoutCorreo",
                 cliente.getUsuario().getCorreoUsu()

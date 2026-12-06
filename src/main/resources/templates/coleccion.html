@@ -93,6 +93,13 @@
             </aside>
 
             <section class="coleccion-productos container" aria-labelledby="tituloColeccion">
+                <div class="alert alert-success alert-dismissible fade show" role="alert"
+                    th:if="${param.bienvenida != null and session.usuarioSesion != null}">
+                    <i class="bi bi-stars me-1"></i>
+                    ¡Hola, <strong th:text="${session.usuarioSesion.nombre}">cliente</strong>!
+                    Tu cuenta se creó correctamente. Elige tus favoritos y agrégalos al carrito.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                </div>
                 <h2 id="tituloColeccion" class="text-center fw-bold mb-3">Nuestra colección</h2>
                 <p id="resultadoProductos" class="small text-secondary text-lg-end mb-3" aria-live="polite"></p>
                 <div class="row g-4" id="listaProductos">
@@ -100,8 +107,15 @@
                         class="col-12 col-md-6 col-lg-4 tarjeta-producto"
                         th:data-categoria="${producto.categoria.idCategoria}"
                         th:data-producto-id="${producto.idProducto}"
-                        th:data-precio="${producto.precioProd}">
-                        <div class="card h-100 shadow-sm">
+                        th:data-precio="${producto.precioVenta}">
+                        <div class="card h-100 shadow-sm position-relative">
+                            <span class="badge text-bg-danger position-absolute top-0 start-0 m-2"
+                                th:if="${producto.ofertaVigente}">Oferta</span>
+                            <span class="badge text-bg-warning position-absolute top-0 end-0 m-2"
+                                th:with="stock=${stockPorProducto[producto.idProducto]}"
+                                th:if="${stock != null and stock > 0 and stock <= limiteUltimasUnidades}">
+                                ¡Últimas unidades!
+                            </span>
                             <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}"
                                 class="card-img-top"
                                 style="height: 250px; object-fit: cover;"
@@ -113,8 +127,12 @@
                                 <p class="card-text text-muted"
                                     th:text="${#strings.isEmpty(producto.descripcionProd) ? 'Calzado para cada ocasión.' : producto.descripcionProd}">
                                 </p>
-                                <p class="fw-bold fs-5 text-dark"
-                                    th:text="|S/ ${#numbers.formatDecimal(producto.precioProd, 1, 2)}|"></p>
+                                <p class="fw-bold fs-5 text-dark mb-3">
+                                    <span th:text="|S/ ${#numbers.formatDecimal(producto.precioVenta, 1, 2)}|"></span>
+                                    <span th:if="${producto.ofertaVigente}"
+                                        class="precio-anterior fs-6 fw-normal ms-1"
+                                        th:text="|S/ ${#numbers.formatDecimal(producto.precioProd, 1, 2)}|"></span>
+                                </p>
                                 <button type="button"
                                     class="btn mt-auto text-white btn-detalle"
                                     data-bs-toggle="modal"
@@ -123,9 +141,10 @@
                                     th:data-producto="${producto.modeloProd}"
                                     th:data-descripcion="${producto.descripcionProd}"
                                     th:data-categoria="${producto.categoria.nombreCat}"
-                                    th:data-precio="${producto.precioProd}"
+                                    th:data-precio="${producto.precioVenta}"
                                     th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}">
-                                    Ver detalles
+                                    <i class="bi bi-bag me-1"></i>
+                                    Comprar
                                 </button>
                             </div>
                         </div>

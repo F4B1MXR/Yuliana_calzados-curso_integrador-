@@ -47,14 +47,14 @@ public class ColeccionController {
             productos
         );
         model.addAttribute("categorias", categorias.values());
-        model.addAttribute(
-            "variaciones",
-            variacionRepository
-                .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(
-                    Producto.EstadoProducto.Activo,
-                    0
-                )
-        );
+        var variaciones = variacionRepository
+            .findByProducto_EstadoProdAndStockGreaterThanOrderByTallaAscColorPvAsc(
+                Producto.EstadoProducto.Activo,
+                0
+            );
+        model.addAttribute("variaciones", variaciones);
+        model.addAttribute("stockPorProducto", StockProductos.porProducto(variaciones));
+        model.addAttribute("limiteUltimasUnidades", StockProductos.LIMITE_ULTIMAS_UNIDADES);
         return "coleccion";
     }
 }

@@ -92,6 +92,11 @@ public class PerfilClienteController {
                 "telefono",
                 new StringTrimmerEditor(true)
         );
+        binder.registerCustomEditor(
+                String.class,
+                "direccion",
+                new StringTrimmerEditor(true)
+        );
     }
 
     @GetMapping
@@ -145,6 +150,7 @@ public class PerfilClienteController {
         cliente.setNombreCli(formulario.getNombre());
         cliente.setApellidoCli(formulario.getApellido());
         cliente.setTelefonoCli(formulario.getTelefono());
+        cliente.setDireccionCli(formulario.getDireccion());
         if (cambioContrasena) {
             usuario.setContrasenaUsu(
                     passwordEncoder.encode(formulario.getContrasenaNueva())
@@ -201,6 +207,7 @@ public class PerfilClienteController {
         formulario.setNombre(cliente.getNombreCli());
         formulario.setApellido(cliente.getApellidoCli());
         formulario.setTelefono(cliente.getTelefonoCli());
+        formulario.setDireccion(cliente.getDireccionCli());
         return formulario;
     }
 

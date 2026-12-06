@@ -163,7 +163,7 @@ public class VentaFisicaController {
                 return cargarFormulario(model, usuario);
             }
 
-            BigDecimal precio = variacion.getProducto().getPrecioProd();
+            BigDecimal precio = variacion.getProducto().getPrecioVenta();
             BigDecimal subtotal = precio.multiply(BigDecimal.valueOf(cantidad));
 
             DetalleVentaFisica detalle = new DetalleVentaFisica();

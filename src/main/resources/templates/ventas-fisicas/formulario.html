@@ -57,7 +57,7 @@
                                 <div id="catalogoProductos" class="pos-product-grid">
                                     <article class="pos-product-card"
                                              th:each="item : ${productosVenta}"
-                                             th:attr="data-search=${#strings.toLowerCase(item.producto.modeloProd + ' ' + item.producto.categoria.nombreCat + ' ' + item.producto.idProducto)},data-price=${item.producto.precioProd},data-stock-total=${item.stockTotal}">
+                                             th:attr="data-search=${#strings.toLowerCase(item.producto.modeloProd + ' ' + item.producto.categoria.nombreCat + ' ' + item.producto.idProducto)},data-price=${item.producto.precioVenta},data-stock-total=${item.stockTotal}">
                                         <img class="pos-product-image"
                                              th:if="${item.producto.imagenProd != null}"
                                              th:src="${item.producto.imagenProd}"
@@ -76,7 +76,7 @@
                                                 Stock: 0
                                             </p>
                                             <p class="pos-product-price"
-                                               th:text="${'S/ ' + #numbers.formatDecimal(item.producto.precioProd, 1, 2)}">
+                                               th:text="${'S/ ' + #numbers.formatDecimal(item.producto.precioVenta, 1, 2)}">
                                                 S/ 0.00
                                             </p>
                                         </div>

@@ -1086,7 +1086,13 @@ document.addEventListener("DOMContentLoaded", function () {
                             direccion: direccion,
                             departamento: departamento,
                             referencia: referencia,
-                            metodoPago: opcionPago.value
+                            metodoPago: opcionPago.value,
+                            otroDestinatario: Boolean(
+                                document.getElementById("otroDestinatario")
+                                && document.getElementById("otroDestinatario").checked
+                            ),
+                            nombreDestinatario: nombre,
+                            telefonoDestinatario: telefono
                         })
                     }
                 );

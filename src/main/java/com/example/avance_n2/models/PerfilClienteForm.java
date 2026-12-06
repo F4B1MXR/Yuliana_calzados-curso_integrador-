@@ -25,6 +25,17 @@ public class PerfilClienteForm {
     )
     private String telefono;
 
+    @Size(max = 255, message = "La dirección no puede superar los 255 caracteres")
+    private String direccion;
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
     @Size(max = 72, message = "La contraseña actual no puede superar 72 caracteres")
     private String contrasenaActual;
 

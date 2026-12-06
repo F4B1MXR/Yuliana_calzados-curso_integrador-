@@ -12,11 +12,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -120,5 +122,22 @@ class AuthControllerTest {
         ))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/login?logout"));
+    }
+
+    @Test
+    void registroIniciaSesionYLlevaALaColeccion() throws Exception {
+        SesionUsuario nuevo = new SesionUsuario(
+            25, "ana@correo.com", "Ana Perez", "Cliente");
+        when(authService.registrarCliente(any())).thenReturn(nuevo);
+
+        mockMvc.perform(post("/registro")
+                .param("correo", "ana@correo.com")
+                .param("contrasena", "Clave1234")
+                .param("nombre", "Ana")
+                .param("apellido", "Perez")
+                .param("telefono", "987654321"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/coleccion?bienvenida"))
+            .andExpect(request().sessionAttribute("usuarioSesion", nuevo));
     }
 }

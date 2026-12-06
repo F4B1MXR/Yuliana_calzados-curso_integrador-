@@ -31,6 +31,17 @@ public class RegistroClienteForm {
     @Pattern(regexp = "[0-9]{9}", message = "Ingresa un teléfono de 9 dígitos")
     private String telefono;
 
+    @Size(max = 255, message = "La dirección no puede superar los 255 caracteres")
+    private String direccion;
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
     public String getCorreo() {
         return correo;
     }

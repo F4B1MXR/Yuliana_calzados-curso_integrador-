@@ -58,6 +58,13 @@
             </a>
           </li>
 
+          <li th:if="${session.usuarioSesion.rol == 'Cliente'}">
+            <a class="dropdown-item" th:href="@{/mi-perfil#mis-pedidos}">
+              <i class="bi bi-bag-check me-2"></i>
+              Mis pedidos
+            </a>
+          </li>
+
           <li>
             <hr class="dropdown-divider">
           </li>

@@ -177,6 +177,24 @@ public class VentaWebController {
                     + solicitud.getReferencia().trim() + ")";
         }
 
+        // Si recibe otra persona, se guarda quién recibe junto a la dirección
+        if (solicitud.isOtroDestinatario()) {
+            String nombreDestinatario = solicitud.getNombreDestinatario() == null
+                    ? "" : solicitud.getNombreDestinatario().trim();
+            String telefonoDestinatario = solicitud.getTelefonoDestinatario() == null
+                    ? "" : solicitud.getTelefonoDestinatario().trim();
+
+            if (nombreDestinatario.isEmpty() || telefonoDestinatario.isEmpty()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Ingresa el nombre y teléfono de quien recibe el pedido."
+                );
+            }
+
+            direccion += " - Recibe: " + nombreDestinatario
+                    + ", tel. " + telefonoDestinatario;
+        }
+
         if (direccion.length() > 255) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -261,7 +279,7 @@ public class VentaWebController {
 
             // El precio se obtiene desde MySQL
             BigDecimal precio =
-                    variacion.getProducto().getPrecioProd();
+                    variacion.getProducto().getPrecioVenta();
 
             BigDecimal subtotal = precio.multiply(
                     BigDecimal.valueOf(detalleCarrito.getCantidad())
@@ -392,6 +410,34 @@ public class VentaWebController {
         private String departamento;
         private String referencia;
         private String metodoPago;
+        // Datos de quien recibe cuando el pedido es para otra persona
+        private boolean otroDestinatario;
+        private String nombreDestinatario;
+        private String telefonoDestinatario;
+
+        public boolean isOtroDestinatario() {
+            return otroDestinatario;
+        }
+
+        public void setOtroDestinatario(boolean otroDestinatario) {
+            this.otroDestinatario = otroDestinatario;
+        }
+
+        public String getNombreDestinatario() {
+            return nombreDestinatario;
+        }
+
+        public void setNombreDestinatario(String nombreDestinatario) {
+            this.nombreDestinatario = nombreDestinatario;
+        }
+
+        public String getTelefonoDestinatario() {
+            return telefonoDestinatario;
+        }
+
+        public void setTelefonoDestinatario(String telefonoDestinatario) {
+            this.telefonoDestinatario = telefonoDestinatario;
+        }
 
         public String getDireccion() {
             return direccion;

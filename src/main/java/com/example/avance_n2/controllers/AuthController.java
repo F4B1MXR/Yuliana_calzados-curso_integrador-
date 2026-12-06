@@ -4,9 +4,19 @@ import com.example.avance_n2.models.RegistroClienteForm;
 import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.services.AuthService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -19,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AuthController {
 
     private final AuthService authService;
+    private final SecurityContextRepository securityContextRepository =
+        new HttpSessionSecurityContextRepository();
 
     public AuthController(AuthService authService) {
         this.authService = authService;
@@ -54,7 +66,9 @@ public class AuthController {
     public String registrarCliente(
             @Valid @ModelAttribute("registro") RegistroClienteForm formulario,
             BindingResult resultado,
-            HttpSession session) {
+            HttpSession session,
+            HttpServletRequest request,
+            HttpServletResponse response) {
 
         SesionUsuario usuario =
             (SesionUsuario) session.getAttribute("usuarioSesion");
@@ -66,8 +80,9 @@ public class AuthController {
             return "registro";
         }
 
+        SesionUsuario nuevoCliente;
         try {
-            authService.registrarCliente(formulario);
+            nuevoCliente = authService.registrarCliente(formulario);
         } catch (AuthService.CorreoRegistradoException ex) {
             resultado.rejectValue(
                 "correo",
@@ -77,7 +92,36 @@ public class AuthController {
             return "registro";
         }
 
-        return "redirect:/login?registered";
+        if (nuevoCliente == null) {
+            return "redirect:/login?registered";
+        }
+
+        iniciarSesion(nuevoCliente, request, response);
+        return "redirect:/coleccion?bienvenida";
+    }
+
+    // Inicia sesión automáticamente después de crear la cuenta
+    private void iniciarSesion(
+            SesionUsuario usuario,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+
+        // Nuevo ID de sesión para evitar fijación de sesión
+        request.getSession(true);
+        request.changeSessionId();
+
+        SecurityContext contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(
+            UsernamePasswordAuthenticationToken.authenticated(
+                usuario.getCorreo(),
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRol()))
+            )
+        );
+        SecurityContextHolder.setContext(contexto);
+        securityContextRepository.saveContext(contexto, request, response);
+
+        request.getSession().setAttribute("usuarioSesion", usuario);
     }
 
     @PostMapping("/login")

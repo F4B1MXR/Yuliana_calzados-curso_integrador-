@@ -52,6 +52,27 @@ public class ProductoValidator implements Validator {
             }
         }
 
+        if (producto.isEnOferta()) {
+            if (producto.getPrecioOferta() == null) {
+                if (!errors.hasFieldErrors("precioOferta")) {
+                    errors.rejectValue(
+                        "precioOferta",
+                        "oferta.obligatoria",
+                        "Ingresa el precio de oferta"
+                    );
+                }
+            } else if (producto.getPrecioProd() != null
+                    && producto.getPrecioOferta().compareTo(producto.getPrecioProd()) >= 0) {
+                if (!errors.hasFieldErrors("precioOferta")) {
+                    errors.rejectValue(
+                        "precioOferta",
+                        "oferta.mayor",
+                        "El precio de oferta debe ser menor que el precio normal"
+                    );
+                }
+            }
+        }
+
         if (producto.getCategoria() == null ||
                 producto.getCategoria().getIdCategoria() == null) {
 

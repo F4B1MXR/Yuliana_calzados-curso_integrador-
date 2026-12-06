@@ -43,7 +43,7 @@ public class CarritoApiController {
                     producto.getModeloProd());
             datos.put("imagen", producto.getImagenProd());
             datos.put("precio",
-                    producto.getPrecioProd());
+                    producto.getPrecioVenta());
 
             datos.put("talla", variacion.getTalla());
             datos.put("color", variacion.getColorPv());
@@ -52,7 +52,7 @@ public class CarritoApiController {
 
             datos.put(
                     "subtotal",
-                    producto.getPrecioProd()
+                    producto.getPrecioVenta()
                             .multiply(BigDecimal.valueOf(
                                     detalle.getCantidad()))
             );

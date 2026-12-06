@@ -124,6 +124,9 @@ public class ProductoController {
         productoParaGuardar.setDescripcionProd(producto.getDescripcionProd());
         productoParaGuardar.setEstadoProd(producto.getEstadoProd());
         productoParaGuardar.setPrecioProd(producto.getPrecioProd());
+        productoParaGuardar.setEnOferta(producto.isEnOferta());
+        productoParaGuardar.setPrecioOferta(
+            producto.isEnOferta() ? producto.getPrecioOferta() : null);
         productoParaGuardar.setCategoria(categoria);
         if (rutaImagen != null) {
             productoParaGuardar.setImagenProd(rutaImagen);
