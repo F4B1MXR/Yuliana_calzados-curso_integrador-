@@ -167,7 +167,7 @@ CREATE TABLE IF NOT EXISTS venta_web (
     fecha_vent_web DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     direccion_envio_web VARCHAR(255) NOT NULL,
     metodo_pago_web ENUM(
-        'Tarjeta', 'Yape_Plin', 'Transferencia'
+        'Tarjeta', 'Yape_Plin', 'Transferencia', 'MercadoPago'
     ) NOT NULL,
     estado_pago_web ENUM(
         'Pendiente', 'Pagado', 'Reembolsado', 'Fallido'

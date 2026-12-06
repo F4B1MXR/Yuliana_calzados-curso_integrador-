@@ -31,7 +31,7 @@ public class SecurityConfig {
                     "/css/**", "/js/**", "/img/**",
                     "/uploads/**", "/webjars/**", "/error"
                 ).permitAll()
-                .requestMatchers("/mi-perfil/**").hasRole("Cliente")
+                .requestMatchers("/mi-perfil/**", "/pagos/**").hasRole("Cliente")
                 .requestMatchers("/ventas-web/comprar/**")
                     .hasRole("Cliente")
                 .requestMatchers("/admin/**", "/usuarios/**",

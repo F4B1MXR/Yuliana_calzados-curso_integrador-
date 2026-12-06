@@ -172,8 +172,16 @@
               <h5 class="card-title fw-bold mb-3"><i class="bi bi-credit-card me-2"></i>Método de Pago</h5>
 
               <div class="mb-3">
+                <div class="form-check mb-3 p-3 border rounded" th:if="${mercadoPagoActivo}">
+                  <input class="form-check-input ms-0 me-2" type="radio" name="metodoPagoCheckout" id="pagoMercadoPagoCheckout" value="Mercado Pago" checked required>
+                  <label class="form-check-label fw-semibold" for="pagoMercadoPagoCheckout">
+                    Pagar en línea con Mercado Pago
+                  </label>
+                  <div class="form-text">Tarjeta de crédito o débito, Yape y más. Te llevaremos a la página segura de Mercado Pago.</div>
+                </div>
+
                 <div class="form-check mb-3">
-                  <input class="form-check-input" type="radio" name="metodoPagoCheckout" id="pagoTarjetaCheckout" value="Tarjeta de Crédito / Débito" checked required>
+                  <input class="form-check-input" type="radio" name="metodoPagoCheckout" id="pagoTarjetaCheckout" value="Tarjeta de Crédito / Débito" th:checked="${!mercadoPagoActivo}" required>
                   <label class="form-check-label fw-semibold" for="pagoTarjetaCheckout">
                     Tarjeta de Crédito / Débito
                   </label>

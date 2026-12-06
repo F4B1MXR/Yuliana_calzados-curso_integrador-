@@ -5,6 +5,7 @@ import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.models.ZonaEnvio;
 import com.example.avance_n2.repository.ClienteRepository;
 import com.example.avance_n2.repository.ZonaEnvioRepository;
+import com.example.avance_n2.services.MercadoPagoService;
 import java.util.List;
 
 import jakarta.servlet.http.HttpSession;
@@ -18,12 +19,15 @@ public class CarritoController {
 
     private final ClienteRepository clienteRepository;
     private final ZonaEnvioRepository zonaEnvioRepository;
+    private final MercadoPagoService mercadoPagoService;
 
     public CarritoController(
             ClienteRepository clienteRepository,
-            ZonaEnvioRepository zonaEnvioRepository) {
+            ZonaEnvioRepository zonaEnvioRepository,
+            MercadoPagoService mercadoPagoService) {
         this.clienteRepository = clienteRepository;
         this.zonaEnvioRepository = zonaEnvioRepository;
+        this.mercadoPagoService = mercadoPagoService;
     }
     
     @GetMapping("/carrito")
@@ -39,6 +43,7 @@ public class CarritoController {
             && "Cliente".equals(usuario.getRol());
 
         model.addAttribute("clienteRegistrado", clienteRegistrado);
+        model.addAttribute("mercadoPagoActivo", mercadoPagoService.estaConfigurado());
 
         // Distritos con delivery y su precio, leídos de la BD
         List<ZonaEnvio> zonas =

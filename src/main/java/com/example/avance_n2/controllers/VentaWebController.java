@@ -12,6 +12,7 @@ import com.example.avance_n2.repository.DetalleVentaWebRepository;
 import com.example.avance_n2.repository.ProductoVariacionRepository;
 import com.example.avance_n2.repository.VentaWebRepository;
 import com.example.avance_n2.repository.ZonaEnvioRepository;
+import com.example.avance_n2.services.MercadoPagoService;
 import com.example.avance_n2.models.ZonaEnvio;
 
 import jakarta.transaction.Transactional;
@@ -52,6 +53,7 @@ public class VentaWebController {
     private final ProductoVariacionRepository variacionRepository;
     private final DetalleVentaWebRepository detalleRepository;
     private final ZonaEnvioRepository zonaEnvioRepository;
+    private final MercadoPagoService mercadoPagoService;
 
     static final String DIRECCION_RECOJO = "Recojo en tienda - Trujillo";
 
@@ -60,13 +62,15 @@ public class VentaWebController {
             CarritoRepository carritoRepository,
             ProductoVariacionRepository variacionRepository,
             DetalleVentaWebRepository detalleRepository,
-            ZonaEnvioRepository zonaEnvioRepository) {
+            ZonaEnvioRepository zonaEnvioRepository,
+            MercadoPagoService mercadoPagoService) {
 
         this.ventaWebRepository = ventaWebRepository;
         this.carritoRepository = carritoRepository;
         this.variacionRepository = variacionRepository;
         this.detalleRepository = detalleRepository;
         this.zonaEnvioRepository = zonaEnvioRepository;
+        this.mercadoPagoService = mercadoPagoService;
     }
 
     // Listar las ventas web
@@ -248,6 +252,16 @@ public class VentaWebController {
                 metodoPago = "Transferencia";
                 break;
 
+            case "Mercado Pago":
+                if (!mercadoPagoService.estaConfigurado()) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "El pago en línea no está disponible en este momento."
+                    );
+                }
+                metodoPago = "MercadoPago";
+                break;
+
             default:
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
@@ -370,6 +384,14 @@ public class VentaWebController {
         respuesta.put("subtotal", subtotalGeneral);
         respuesta.put("costoEnvio", costoEnvio);
         respuesta.put("total", total);
+
+        // Con Mercado Pago, el navegador va a pagar después de registrar el pedido
+        if ("MercadoPago".equals(metodoPago)) {
+            respuesta.put(
+                    "urlPago",
+                    "/pagos/mercadopago/" + venta.getIdVentaWeb() + "/pagar"
+            );
+        }
 
         return respuesta;
     }

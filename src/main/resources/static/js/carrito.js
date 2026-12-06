@@ -1222,8 +1222,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     JSON.stringify(pedido)
                 );
 
-                // Ir a la confirmación después del registro real
-                window.location.href = "/confirmacion";
+                // Con Mercado Pago se va a pagar; si no, a la confirmación
+                window.location.href = resultado.urlPago || "/confirmacion";
 
             } catch (error) {
                 mostrarError(error);
