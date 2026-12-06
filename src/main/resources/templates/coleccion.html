@@ -22,7 +22,7 @@
     <div th:replace="~{fragmentos/offcanvas-carrito :: offcanvas-carrito}"></div>
 
     <section class="banner-coleccion">
-        <img th:src="@{/img/banner-coleccion.png}" alt="Colección de calzado">
+        <img th:src="@{/img/banner-coleccion.jpg}" alt="Colección de calzado">
         <div class="banner-coleccion-texto">
             <h1>NUEVA COLECCIÓN</h1>
             <p>Encuentra el calzado perfecto para cada ocasión.</p>
@@ -116,7 +116,7 @@
                                 th:if="${stock != null and stock > 0 and stock <= limiteUltimasUnidades}">
                                 ¡Últimas unidades!
                             </span>
-                            <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}"
+                            <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.jpg'}"
                                 class="card-img-top"
                                 style="height: 250px; object-fit: cover;"
                                 th:alt="${producto.modeloProd}">
@@ -142,7 +142,7 @@
                                     th:data-descripcion="${producto.descripcionProd}"
                                     th:data-categoria="${producto.categoria.nombreCat}"
                                     th:data-precio="${producto.precioVenta}"
-                                    th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}">
+                                    th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.jpg'}">
                                     <i class="bi bi-bag me-1"></i>
                                     Comprar
                                 </button>

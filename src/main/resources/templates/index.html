@@ -87,8 +87,8 @@
                         th:if="${stock != null and stock > 0 and stock <= limiteUltimasUnidades}">
                         ¡Últimas unidades!
                     </span>
-                    <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}"
-                        class="card-img-top" style="height: 250px; object-fit: cover;"
+                    <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.jpg'}"
+                        class="card-img-top" style="height: 250px; object-fit: cover;" loading="lazy" decoding="async"
                         th:alt="${producto.modeloProd}">
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title" th:text="${producto.modeloProd}">Producto</h5>
@@ -108,7 +108,7 @@
                             th:data-descripcion="${producto.descripcionProd}"
                             th:data-categoria="${producto.categoria.nombreCat}"
                             th:data-precio="${producto.precioVenta}"
-                            th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}">
+                            th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.jpg'}">
                             <i class="bi bi-bag me-1"></i>
                             Comprar
                         </button>
