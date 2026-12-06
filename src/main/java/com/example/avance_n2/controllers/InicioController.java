@@ -10,6 +10,9 @@ import java.util.List;
 import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller 
 public class InicioController {
@@ -50,5 +53,29 @@ public class InicioController {
     @GetMapping("/contacto")
     public String contacto() {
         return "contacto";
+    }
+
+    @PostMapping("/contacto")
+    public String enviarContacto(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String correo,
+            @RequestParam(required = false) String mensaje,
+            RedirectAttributes redirectAttributes) {
+
+        if (nombre == null || nombre.isBlank()
+                || correo == null || correo.isBlank()
+                || mensaje == null || mensaje.isBlank()) {
+            redirectAttributes.addFlashAttribute(
+                    "errorContacto", "Completa todos los campos para enviar tu mensaje.");
+            return "redirect:/contacto";
+        }
+
+        redirectAttributes.addFlashAttribute("nombreContacto", nombre.trim());
+        return "redirect:/contacto/gracias";
+    }
+
+    @GetMapping("/contacto/gracias")
+    public String graciasContacto() {
+        return "contacto-gracias";
     }
 }

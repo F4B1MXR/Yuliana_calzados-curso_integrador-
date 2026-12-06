@@ -1,0 +1,17 @@
+<!-- Mensaje flotante de "... creado exitosamente" (usa el atributo flash "exito") -->
+<div th:fragment="alerta" th:if="${exito}"
+     class="alerta-exito alert alert-success alert-dismissible fade show shadow d-flex align-items-center gap-2 mb-0"
+     role="alert"
+     style="position: fixed; top: 1rem; right: 1rem; z-index: 1080; max-width: 360px;">
+    <i class="bi bi-check-circle-fill fs-5"></i>
+    <span th:text="${exito}">Creado exitosamente.</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    <script>
+        setTimeout(function () {
+            document.querySelectorAll(".alerta-exito").forEach(function (alerta) {
+                alerta.classList.remove("show");
+                setTimeout(function () { alerta.remove(); }, 300);
+            });
+        }, 4000);
+    </script>
+</div>

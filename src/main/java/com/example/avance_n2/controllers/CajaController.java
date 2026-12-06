@@ -160,7 +160,7 @@ public class CajaController {
 
         redirectAttributes.addFlashAttribute(
                 "exito",
-                esNueva ? "Caja abierta correctamente." : "Caja actualizada correctamente.");
+                esNueva ? "Caja creada exitosamente." : "Caja actualizada exitosamente.");
         return "redirect:/cajas";
     }
 

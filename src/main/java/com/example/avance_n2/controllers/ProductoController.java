@@ -10,6 +10,7 @@ import com.example.avance_n2.validators.ProductoValidator;
 import java.io.IOException;
 
 import jakarta.validation.Valid;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -56,7 +57,8 @@ public class ProductoController {
             BindingResult resultado,
             @RequestParam(name = "imagen", required = false)
             MultipartFile imagen,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         productoValidator.validate(producto, resultado);
         Producto productoExistente = producto.getIdProducto() == null
@@ -133,6 +135,9 @@ public class ProductoController {
         }
         productoRepository.save(productoParaGuardar);
 
+        redirectAttributes.addFlashAttribute("exito", productoExistente == null
+                ? "Producto creado exitosamente."
+                : "Producto actualizado exitosamente.");
         return "redirect:/productos";
     }
 

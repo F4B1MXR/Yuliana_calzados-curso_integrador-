@@ -15,6 +15,7 @@ import com.example.avance_n2.repository.VentaFisicaRepository;
 
 import jakarta.transaction.Transactional;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.data.core.TypedPropertyPath;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -87,7 +88,8 @@ public class VentaFisicaController {
             @RequestParam(required = false) BigDecimal montoRecibido,
             @SessionAttribute(name = "usuarioSesion", required = false)
             SesionUsuario usuario,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         if (idVariaciones == null || idVariaciones.isEmpty()
                 || cantidades == null
@@ -207,6 +209,7 @@ public class VentaFisicaController {
             variacionRepository.save(variacion);
         }
 
+        redirectAttributes.addFlashAttribute("exito", "Venta registrada exitosamente.");
         return "redirect:/ventas-fisicas";
     }
 

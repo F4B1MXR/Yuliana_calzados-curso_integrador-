@@ -1,5 +1,6 @@
 package com.example.avance_n2.controllers;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import com.example.avance_n2.models.Caja;
 import com.example.avance_n2.models.DetalleVentaFisica;
 import com.example.avance_n2.models.Producto;
@@ -109,7 +110,8 @@ class VentaFisicaControllerTest {
                 "Tarjeta",
                 null,
                 vendedorSesion,
-                new ExtendedModelMap());
+                new ExtendedModelMap(),
+                new RedirectAttributesModelMap());
 
         assertEquals("redirect:/ventas-fisicas", resultado);
 
@@ -168,7 +170,8 @@ class VentaFisicaControllerTest {
                 "Tarjeta",
                 null,
                 vendedorSesion,
-                model);
+                model,
+                new RedirectAttributesModelMap());
 
         assertEquals("ventas-fisicas/formulario", resultado);
         assertEquals(
@@ -196,7 +199,8 @@ class VentaFisicaControllerTest {
                 "Efectivo",
                 new BigDecimal("99.99"),
                 vendedorSesion,
-                model);
+                model,
+                new RedirectAttributesModelMap());
 
         assertEquals("ventas-fisicas/formulario", resultado);
         assertEquals(
@@ -237,7 +241,8 @@ class VentaFisicaControllerTest {
                 "Tarjeta",
                 null,
                 vendedorSesion,
-                model);
+                model,
+                new RedirectAttributesModelMap());
 
         assertEquals("ventas-fisicas/formulario", resultado);
         assertEquals(
