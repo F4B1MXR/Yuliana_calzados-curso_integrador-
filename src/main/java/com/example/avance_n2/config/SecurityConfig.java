@@ -35,7 +35,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/", "/index", "/login", "/registro", "/recuperar-contrasena",
                     "/coleccion", "/carrito", "/contacto", "/contacto/gracias",
-                    "/css/**", "/js/**", "/img/**", "/manuales/manual-cliente.pdf",
+                    "/css/**", "/js/**", "/img/**", "/data/**", "/manuales/manual-cliente.pdf",
                     "/uploads/**", "/webjars/**", "/error"
                 ).permitAll()
                 .requestMatchers("/manuales/manual-vendedor.pdf").hasAnyRole("Vendedor", "Administrador")
