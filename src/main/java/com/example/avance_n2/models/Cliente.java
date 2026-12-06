@@ -31,6 +31,18 @@ public class Cliente {
     @Column(name = "telefono_cli", length = 9)
     private String telefonoCli;
 
+    @Size(max = 255, message = "La dirección no puede superar los 255 caracteres")
+    @Column(name = "direccion_cli", length = 255)
+    private String direccionCli;
+
+    public String getDireccionCli() {
+        return direccionCli;
+    }
+
+    public void setDireccionCli(String direccionCli) {
+        this.direccionCli = direccionCli;
+    }
+
     public Cliente() {}
 
     public Integer getIdCliente() {

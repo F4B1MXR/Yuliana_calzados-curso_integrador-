@@ -168,7 +168,7 @@
                                     </tr>
 
                                     <tr th:if="${#lists.isEmpty(variaciones)}">
-                                        <td colspan="6" class="text-center py-5">
+                                        <td colspan="6" class="text-center py-5"><div class="tabla-vacia">
                                             <i class="bi bi-tags fs-1 text-secondary"></i>
                                             <h3 class="h5 fw-bold mt-3">No hay variaciones registradas</h3>
                                             <p class="text-secondary mb-3">
@@ -177,7 +177,7 @@
                                             <a th:href="@{/variaciones/nuevo}" class="btn btn-dark">
                                                 <i class="bi bi-plus-lg me-1"></i>
                                                 Registrar variación
-                                            </a>
+                                            </a></div>
                                         </td>
                                     </tr>
                                 </tbody>

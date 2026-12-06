@@ -1,21 +1,21 @@
 package com.example.avance_n2.controllers;
 
 import com.example.avance_n2.models.Caja;
-import com.example.avance_n2.models.Cliente;
 import com.example.avance_n2.models.DetalleVentaFisica;
 import com.example.avance_n2.models.Producto;
 import com.example.avance_n2.models.ProductoVariacion;
 import com.example.avance_n2.models.ProductoVentaFisica;
+import com.example.avance_n2.models.SesionUsuario;
 import com.example.avance_n2.models.VentaFisica;
 
 import com.example.avance_n2.repository.CajaRepository;
-import com.example.avance_n2.repository.ClienteRepository;
 import com.example.avance_n2.repository.DetalleVentaFisicaRepository;
 import com.example.avance_n2.repository.ProductoVariacionRepository;
 import com.example.avance_n2.repository.VentaFisicaRepository;
 
 import jakarta.transaction.Transactional;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.data.core.TypedPropertyPath;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -35,20 +35,17 @@ public class VentaFisicaController {
 
     private final VentaFisicaRepository ventaFisicaRepository;
     private final DetalleVentaFisicaRepository detalleRepository;
-    private final ClienteRepository clienteRepository;
     private final CajaRepository cajaRepository;
     private final ProductoVariacionRepository variacionRepository;
 
     public VentaFisicaController(
             VentaFisicaRepository ventaFisicaRepository,
             DetalleVentaFisicaRepository detalleRepository,
-            ClienteRepository clienteRepository,
             CajaRepository cajaRepository,
             ProductoVariacionRepository variacionRepository) {
 
         this.ventaFisicaRepository = ventaFisicaRepository;
         this.detalleRepository = detalleRepository;
-        this.clienteRepository = clienteRepository;
         this.cajaRepository = cajaRepository;
         this.variacionRepository = variacionRepository;
     }
@@ -72,42 +69,33 @@ public class VentaFisicaController {
 
     // Mostrar formulario de nueva venta
     @GetMapping("/nuevo")
-    public String nuevo(Model model) {
-        model.addAttribute("ventaFisica", new VentaFisica());
-
-        // Solo se pueden usar cajas que continúen abiertas
-        model.addAttribute(
-                "cajas",
-                cajaRepository.findAll().stream()
-                        .filter(caja ->
-                                caja.getEstadoCaja() == Caja.EstadoCaja.Abierta)
-                        .toList()
-        );
-
-        cargarProductosDisponibles(model);
-
-        return "ventas-fisicas/formulario";
+    public String nuevo(
+            @SessionAttribute(name = "usuarioSesion", required = false)
+            SesionUsuario usuario,
+            Model model) {
+        return cargarFormulario(model, usuario);
     }
 
     // Registrar la venta y descontar el stock
     @PostMapping("/guardar")
     @Transactional
     public String guardar(
-            @RequestParam(required = false) Integer idCliente,
-            @RequestParam Integer idCaja,
             @RequestParam(name = "idVariaciones", required = false)
             List<Integer> idVariaciones,
             @RequestParam(name = "cantidades", required = false)
             List<Integer> cantidades,
             @RequestParam String metodoPagoFis,
             @RequestParam(required = false) BigDecimal montoRecibido,
-            Model model) {
+            @SessionAttribute(name = "usuarioSesion", required = false)
+            SesionUsuario usuario,
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         if (idVariaciones == null || idVariaciones.isEmpty()
                 || cantidades == null
                 || idVariaciones.size() != cantidades.size()) {
             model.addAttribute("error", "Agrega al menos un producto a la venta.");
-            return cargarFormulario(model);
+            return cargarFormulario(model, usuario);
         }
 
         Map<Integer, Integer> cantidadesPorVariacion = new LinkedHashMap<>();
@@ -117,27 +105,26 @@ public class VentaFisicaController {
 
             if (idVariacion == null || cantidad == null || cantidad < 1) {
                 model.addAttribute("error", "Revisa los productos y cantidades.");
-                return cargarFormulario(model);
+                return cargarFormulario(model, usuario);
             }
 
             int cantidadExistente =
                     cantidadesPorVariacion.getOrDefault(idVariacion, 0);
             if (cantidadExistente > Integer.MAX_VALUE - cantidad) {
                 model.addAttribute("error", "La cantidad solicitada no es válida.");
-                return cargarFormulario(model);
+                return cargarFormulario(model, usuario);
             }
 
             cantidadesPorVariacion.put(idVariacion, cantidadExistente + cantidad);
         }
 
-        // Buscar la caja seleccionada
-        Caja caja = cajaRepository.findById(idCaja).orElse(null);
+        // La venta se registra en la caja abierta del vendedor de la sesión
+        Caja caja = cajaAbiertaDe(usuario);
 
-        if (caja == null ||
-                caja.getEstadoCaja() != Caja.EstadoCaja.Abierta) {
+        if (caja == null) {
             model.addAttribute("error",
-                    "La caja seleccionada no existe o está cerrada.");
-            return cargarFormulario(model);
+                    "No tienes una caja abierta. Abre una caja antes de vender.");
+            return cargarFormulario(model, usuario);
         }
 
         // Validar método de pago permitido por la base de datos
@@ -148,20 +135,7 @@ public class VentaFisicaController {
                 && !metodoPagoFis.equals("Efectivo"))) {
 
             model.addAttribute("error", "Selecciona un método de pago válido.");
-            return cargarFormulario(model);
-        }
-
-        // Buscar cliente, si se seleccionó uno
-        Cliente cliente = null;
-
-        if (idCliente != null) {
-            cliente = clienteRepository.findById(idCliente).orElse(null);
-
-            if (cliente == null) {
-                model.addAttribute("error",
-                        "El cliente seleccionado no existe.");
-                return cargarFormulario(model);
-            }
+            return cargarFormulario(model, usuario);
         }
 
         List<DetalleVentaFisica> detalles = new ArrayList<>();
@@ -178,7 +152,7 @@ public class VentaFisicaController {
                             != Producto.EstadoProducto.Activo) {
                 model.addAttribute("error",
                         "Uno de los productos seleccionados ya no está disponible.");
-                return cargarFormulario(model);
+                return cargarFormulario(model, usuario);
             }
 
             int cantidad = item.getValue();
@@ -188,10 +162,10 @@ public class VentaFisicaController {
                                 + variacion.getProducto().getModeloProd()
                                 + ", talla " + variacion.getTalla()
                                 + ". Unidades disponibles: " + variacion.getStock());
-                return cargarFormulario(model);
+                return cargarFormulario(model, usuario);
             }
 
-            BigDecimal precio = variacion.getProducto().getPrecioProd();
+            BigDecimal precio = variacion.getProducto().getPrecioVenta();
             BigDecimal subtotal = precio.multiply(BigDecimal.valueOf(cantidad));
 
             DetalleVentaFisica detalle = new DetalleVentaFisica();
@@ -207,12 +181,11 @@ public class VentaFisicaController {
                 && (montoRecibido == null || montoRecibido.compareTo(total) < 0)) {
             model.addAttribute("error",
                     "El monto recibido debe ser igual o mayor al total.");
-            return cargarFormulario(model);
+            return cargarFormulario(model, usuario);
         }
 
         // Crear la venta
         VentaFisica venta = new VentaFisica();
-        venta.setCliente(cliente);
         venta.setCaja(caja);
 
         // El vendedor es el responsable de la caja
@@ -236,20 +209,28 @@ public class VentaFisicaController {
             variacionRepository.save(variacion);
         }
 
+        redirectAttributes.addFlashAttribute("exito", "Venta registrada exitosamente.");
         return "redirect:/ventas-fisicas";
     }
 
     // Volver a cargar los datos del formulario si hay un error
-    private String cargarFormulario(Model model) {
+    private Caja cajaAbiertaDe(SesionUsuario usuario) {
+        if (usuario == null
+                || usuario.getIdUsuario() == null
+                || !"Vendedor".equals(usuario.getRol())) {
+            return null;
+        }
+        return cajaRepository
+                .findFirstByVendedor_IdTrabajadorAndEstadoCaja(
+                        usuario.getIdUsuario(), Caja.EstadoCaja.Abierta)
+                .orElse(null);
+    }
+
+    private String cargarFormulario(Model model, SesionUsuario usuario) {
         model.addAttribute("ventaFisica", new VentaFisica());
 
-        model.addAttribute(
-                "cajas",
-                cajaRepository.findAll().stream()
-                        .filter(caja ->
-                                caja.getEstadoCaja() == Caja.EstadoCaja.Abierta)
-                        .toList()
-        );
+        // Solo se muestra la caja abierta del vendedor que inició sesión
+        model.addAttribute("cajaAbierta", cajaAbiertaDe(usuario));
 
         cargarProductosDisponibles(model);
 

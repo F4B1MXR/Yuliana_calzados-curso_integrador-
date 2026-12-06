@@ -17,6 +17,13 @@
            th:text="${subtitulo}">Administración</p>
     </div>
 
+    <a class="btn btn-light border flex-shrink-0 d-flex align-items-center gap-1"
+       th:href="@{/manuales/manual-administrador.pdf}" target="_blank" rel="noopener"
+       title="Ayuda: manual de uso" aria-label="Ayuda: manual de uso">
+        <i class="bi bi-question-circle"></i>
+        <span class="d-none d-md-inline small">Ayuda</span>
+    </a>
+
     <div class="dropdown flex-shrink-0"
          th:if="${usuarioSesion != null}">
         <button class="btn btn-light border d-flex align-items-center gap-2"
@@ -61,4 +68,5 @@
             </li>
         </ul>
     </div>
+    <div th:replace="~{fragmentos/alerta-exito :: alerta}"></div>
 </header>

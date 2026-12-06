@@ -57,7 +57,7 @@
                                 <div id="catalogoProductos" class="pos-product-grid">
                                     <article class="pos-product-card"
                                              th:each="item : ${productosVenta}"
-                                             th:attr="data-search=${#strings.toLowerCase(item.producto.modeloProd + ' ' + item.producto.categoria.nombreCat + ' ' + item.producto.idProducto)},data-price=${item.producto.precioProd},data-stock-total=${item.stockTotal}">
+                                             th:attr="data-search=${#strings.toLowerCase(item.producto.modeloProd + ' ' + item.producto.categoria.nombreCat + ' ' + item.producto.idProducto)},data-price=${item.producto.precioVenta},data-stock-total=${item.stockTotal}">
                                         <img class="pos-product-image"
                                              th:if="${item.producto.imagenProd != null}"
                                              th:src="${item.producto.imagenProd}"
@@ -76,7 +76,7 @@
                                                 Stock: 0
                                             </p>
                                             <p class="pos-product-price"
-                                               th:text="${'S/ ' + #numbers.formatDecimal(item.producto.precioProd, 1, 2)}">
+                                               th:text="${'S/ ' + #numbers.formatDecimal(item.producto.precioVenta, 1, 2)}">
                                                 S/ 0.00
                                             </p>
                                         </div>
@@ -146,19 +146,17 @@
 
                                 <div class="pos-checkout-fields">
                                     <div>
-                                        <label class="form-label" for="idCaja">Caja abierta</label>
-                                        <select id="idCaja" name="idCaja" class="form-select" required>
-                                            <option value="">Selecciona una caja</option>
-                                            <option th:each="caja : ${cajas}"
-                                                    th:value="${caja.idCaja}"
-                                                    th:text="${'Caja #' + caja.idCaja
-                                                        + ' - ' + caja.vendedor.nombreTra
-                                                        + ' ' + caja.vendedor.apellidoTra}">
-                                            </option>
-                                        </select>
+                                        <label class="form-label" for="cajaActual">Tu caja abierta</label>
+                                        <input type="text"
+                                               id="cajaActual"
+                                               class="form-control bg-light"
+                                               th:value="${cajaAbierta != null ? 'Caja #' + cajaAbierta.idCaja + ' - ' + cajaAbierta.vendedor.nombreTra + ' ' + cajaAbierta.vendedor.apellidoTra : 'Sin caja abierta'}"
+                                               th:data-caja-abierta="${cajaAbierta != null}"
+                                               readonly>
                                         <p class="pos-field-note text-danger"
-                                           th:if="${#lists.isEmpty(cajas)}">
-                                            No hay cajas abiertas. Debes abrir una antes de vender.
+                                           th:if="${cajaAbierta == null}">
+                                            <span>No tienes una caja abierta.
+                                            <a th:href="@{/cajas/nuevo}" class="d-inline fw-semibold text-danger text-decoration-underline">Abre una caja</a> antes de vender.</span>
                                         </p>
                                     </div>
                                 </div>
@@ -216,7 +214,7 @@
                                 <button id="registrarVenta"
                                         class="btn pos-submit-button"
                                         type="submit"
-                                        th:disabled="${#lists.isEmpty(cajas) or #lists.isEmpty(productosVenta)}">
+                                        th:disabled="${cajaAbierta == null or #lists.isEmpty(productosVenta)}">
                                     Registrar venta
                                 </button>
                             </div>

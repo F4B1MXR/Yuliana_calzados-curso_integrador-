@@ -38,12 +38,52 @@ public class Producto {
     @Column(name = "precio_prod", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioProd;
 
+    // Oferta: el administrador marca el producto y define su precio rebajado
+    @Column(name = "en_oferta", nullable = false)
+    private boolean enOferta = false;
+
+    @DecimalMin(value = "0.01", message = "El precio de oferta debe ser mayor que cero")
+    @Column(name = "precio_oferta", precision = 10, scale = 2)
+    private BigDecimal precioOferta;
+
     @NotNull(message = "Debes seleccionar una categoría")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_categoria", nullable = false)
     private Categoria categoria;
 
     public Producto() {
+    }
+
+    public boolean isEnOferta() {
+        return enOferta;
+    }
+
+    public void setEnOferta(boolean enOferta) {
+        this.enOferta = enOferta;
+    }
+
+    public BigDecimal getPrecioOferta() {
+        return precioOferta;
+    }
+
+    public void setPrecioOferta(BigDecimal precioOferta) {
+        this.precioOferta = precioOferta;
+    }
+
+    // Indica si la oferta es válida (marcada y más barata que el precio normal)
+    @Transient
+    public boolean isOfertaVigente() {
+        return enOferta
+                && precioOferta != null
+                && precioProd != null
+                && precioOferta.signum() > 0
+                && precioOferta.compareTo(precioProd) < 0;
+    }
+
+    // Precio que realmente se cobra: el de oferta si está vigente
+    @Transient
+    public BigDecimal getPrecioVenta() {
+        return isOfertaVigente() ? precioOferta : precioProd;
     }
 
     public Integer getIdProducto() {

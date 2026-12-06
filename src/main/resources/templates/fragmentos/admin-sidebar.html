@@ -55,6 +55,20 @@
                     Pedidos
                 </a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'cajas'} ? 'active'" th:href="@{/cajas}">
+                    <i class="bi bi-cash-stack"></i>
+                    Cajas
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'envios'} ? 'active'" th:href="@{/admin/zonas-envio}">
+                    <i class="bi bi-truck"></i>
+                    Envíos
+                </a>
+            </li>
         </ul>
 
         <div class="mt-auto pt-4 border-top border-light border-opacity-10">
@@ -80,6 +94,12 @@
                     <a class="nav-link" th:href="@{/index}">
                         <i class="bi bi-shop"></i>
                         Ver tienda
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/manuales/manual-administrador.pdf}" target="_blank" rel="noopener">
+                        <i class="bi bi-question-circle"></i>
+                        Ayuda (manual)
                     </a>
                 </li>
                 <li class="nav-item">

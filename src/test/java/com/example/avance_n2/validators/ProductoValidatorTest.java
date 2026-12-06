@@ -9,6 +9,7 @@ import org.springframework.validation.Errors;
 
 import java.math.BigDecimal;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -58,5 +59,42 @@ class ProductoValidatorTest {
         validator.validate(producto, errors);
 
         assertFalse(errors.hasErrors());
+    }
+
+    @Test
+    void rechazaOfertaSinPrecioOMayorAlPrecioNormal() {
+        Producto producto = productoValido();
+        producto.setEnOferta(true);
+        Errors sinPrecio = new BeanPropertyBindingResult(producto, "producto");
+        validator.validate(producto, sinPrecio);
+        assertTrue(sinPrecio.hasFieldErrors("precioOferta"));
+
+        producto.setPrecioOferta(new BigDecimal("120.00"));
+        Errors mayor = new BeanPropertyBindingResult(producto, "producto");
+        validator.validate(producto, mayor);
+        assertTrue(mayor.hasFieldErrors("precioOferta"));
+    }
+
+    @Test
+    void precioVentaUsaElPrecioDeOfertaSoloSiEstaVigente() {
+        Producto producto = productoValido();
+        producto.setPrecioOferta(new BigDecimal("79.90"));
+        assertEquals(new BigDecimal("99.90"), producto.getPrecioVenta());
+
+        producto.setEnOferta(true);
+        Errors errors = new BeanPropertyBindingResult(producto, "producto");
+        validator.validate(producto, errors);
+        assertFalse(errors.hasErrors());
+        assertEquals(new BigDecimal("79.90"), producto.getPrecioVenta());
+    }
+
+    private Producto productoValido() {
+        Producto producto = new Producto();
+        producto.setModeloProd("Modelo 1");
+        producto.setPrecioProd(new BigDecimal("99.90"));
+        Categoria categoria = new Categoria();
+        categoria.setIdCategoria(1);
+        producto.setCategoria(categoria);
+        return producto;
     }
 }

@@ -58,6 +58,13 @@
             </a>
           </li>
 
+          <li th:if="${session.usuarioSesion.rol == 'Cliente'}">
+            <a class="dropdown-item" th:href="@{/mi-perfil#mis-pedidos}">
+              <i class="bi bi-bag-check me-2"></i>
+              Mis pedidos
+            </a>
+          </li>
+
           <li>
             <hr class="dropdown-divider">
           </li>
@@ -74,6 +81,12 @@
       <!-- Si el usuario NO inició sesión -->
       <a th:if="${session.usuarioSesion == null}" th:href="@{/login(logout)}" class="ms-2">
         <i class="bi bi-person text-dark" role="button" style="cursor: pointer;"></i>
+      </a>
+
+      <!-- botón de ayuda: abre el manual del cliente -->
+      <a th:href="@{/manuales/manual-cliente.pdf}" target="_blank" rel="noopener"
+         class="text-decoration-none" title="Ayuda: manual de uso" aria-label="Ayuda: manual de uso">
+        <i class="bi bi-question-circle text-dark"></i>
       </a>
 
       <!-- icono del carrito -->

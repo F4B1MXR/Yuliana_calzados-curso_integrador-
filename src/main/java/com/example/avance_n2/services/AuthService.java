@@ -30,7 +30,8 @@ public class AuthService {
     }
 
     @Transactional
-    public void registrarCliente(RegistroClienteForm formulario) {
+    // Registra al cliente y devuelve sus datos de sesión para entrar directamente
+    public SesionUsuario registrarCliente(RegistroClienteForm formulario) {
         String correo = formulario.getCorreo().trim().toLowerCase(Locale.ROOT);
 
         if (usuarioRepository.existsByCorreoUsu(correo)) {
@@ -50,7 +51,17 @@ public class AuthService {
         cliente.setNombreCli(formulario.getNombre().trim());
         cliente.setApellidoCli(formulario.getApellido().trim());
         cliente.setTelefonoCli(formulario.getTelefono().trim());
+        String direccion = formulario.getDireccion() == null
+            ? "" : formulario.getDireccion().trim();
+        cliente.setDireccionCli(direccion.isEmpty() ? null : direccion);
         clienteRepository.save(cliente);
+
+        return new SesionUsuario(
+            usuario.getIdUsuario(),
+            correo,
+            (cliente.getNombreCli() + " " + cliente.getApellidoCli()).trim(),
+            "Cliente"
+        );
     }
 
     @Transactional(readOnly = true)

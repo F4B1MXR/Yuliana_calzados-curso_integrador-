@@ -57,7 +57,7 @@
                             <div>
                                 <h2 class="h5 fw-bold mb-1">Información de la venta</h2>
                                 <p class="text-secondary small mb-0">
-                                    Datos del cliente, la atención y el pago.
+                                    Datos de la atención y el pago.
                                 </p>
                             </div>
                         </div>
@@ -70,18 +70,6 @@
                                        ? #temporals.format(ventaFisica.fechaVentFis, 'dd/MM/yyyy HH:mm')
                                        : 'Sin fecha'}">
                                     01/01/2026 10:00
-                                </p>
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <p class="stat-label mb-1">Cliente</p>
-                                <p class="fw-semibold mb-0" th:if="${ventaFisica.cliente == null}">
-                                    Cliente ocasional
-                                </p>
-                                <p class="fw-semibold mb-0"
-                                   th:unless="${ventaFisica.cliente == null}"
-                                   th:text="${ventaFisica.cliente.nombreCli + ' ' + ventaFisica.cliente.apellidoCli}">
-                                    Nombre del cliente
                                 </p>
                             </div>
 

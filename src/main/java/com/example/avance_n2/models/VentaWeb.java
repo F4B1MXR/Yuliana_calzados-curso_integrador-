@@ -43,6 +43,45 @@ public class VentaWeb {
     @Column(name = "estado_vent_web", nullable = false)
     private String estadoVentWeb = "Pendiente";
 
+    // Delivery a domicilio o recojo en tienda
+    @NotBlank(message = "El tipo de entrega es obligatorio")
+    @Column(name = "tipo_entrega_web", nullable = false)
+    private String tipoEntregaWeb = "Delivery";
+
+    // Distrito elegido para el delivery (vacío si es recojo en tienda)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_zona")
+    private ZonaEnvio zonaEnvio;
+
+    @NotNull(message = "El costo de envío es obligatorio")
+    @DecimalMin(value = "0.00", message = "El costo de envío no puede ser negativo")
+    @Column(name = "costo_envio_web", nullable = false, precision = 10, scale = 2)
+    private BigDecimal costoEnvioWeb = BigDecimal.ZERO;
+
+    public String getTipoEntregaWeb() {
+        return tipoEntregaWeb;
+    }
+
+    public void setTipoEntregaWeb(String tipoEntregaWeb) {
+        this.tipoEntregaWeb = tipoEntregaWeb;
+    }
+
+    public ZonaEnvio getZonaEnvio() {
+        return zonaEnvio;
+    }
+
+    public void setZonaEnvio(ZonaEnvio zonaEnvio) {
+        this.zonaEnvio = zonaEnvio;
+    }
+
+    public BigDecimal getCostoEnvioWeb() {
+        return costoEnvioWeb;
+    }
+
+    public void setCostoEnvioWeb(BigDecimal costoEnvioWeb) {
+        this.costoEnvioWeb = costoEnvioWeb;
+    }
+
     @NotNull(message = "El total de la venta es obligatorio")
     @DecimalMin(value = "0.00", message = "El total no puede ser negativo")
     @Column(name = "total_vent_web", nullable = false, precision = 10, scale = 2)

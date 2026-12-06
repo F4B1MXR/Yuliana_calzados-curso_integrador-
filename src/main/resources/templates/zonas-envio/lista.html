@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Precios de envío | Yuliana Calzados</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-shell">
+
+        <div th:replace="~{fragmentos/admin-sidebar :: sidebar('envios')}"></div>
+
+        <div class="admin-main">
+
+            <div th:replace="~{fragmentos/admin-topbar :: topbar('Precios de envío', 'Delivery por distrito y por región')}"></div>
+
+            <main class="admin-content">
+
+                <div class="mb-4">
+                    <p class="admin-eyebrow text-uppercase small mb-2">VENTAS WEB</p>
+                    <h1 class="h3 fw-bold mb-1">Precios de envío por distrito</h1>
+                    <p class="text-secondary mb-0">
+                        El cliente elige su distrito al pagar y se le cobra el precio que definas aquí.
+                        Desactiva un distrito para dejar de hacer delivery ahí.
+                    </p>
+                </div>
+                <div class="alert alert-danger d-flex align-items-center gap-2" role="alert" th:if="${error}">
+                    <i class="bi bi-x-circle-fill"></i>
+                    <span th:text="${error}">Error</span>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="h6 fw-bold mb-3">Agregar distrito</h2>
+                        <form th:action="@{/admin/zonas-envio}" method="post" class="row g-3 align-items-end">
+                            <div class="col-12 col-md-3">
+                                <label for="ciudadNueva" class="form-label">Ciudad / región</label>
+                                <select id="ciudadNueva" name="ciudad" class="form-select" required>
+                                    <option th:each="ciudad : ${ciudades}" th:value="${ciudad}" th:text="${ciudad}">Lima</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="distritoNuevo" class="form-label">Distrito</label>
+                                <input id="distritoNuevo" name="distrito" type="text" class="form-control"
+                                       maxlength="80" required placeholder="Ej. Poroto">
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label for="precioNuevo" class="form-label">Precio de envío</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">S/</span>
+                                    <input id="precioNuevo" name="precioEnvio" type="number" class="form-control"
+                                           min="0" step="0.10" required>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-2 d-grid">
+                                <button type="submit" class="btn btn-dark">
+                                    <i class="bi bi-plus-lg me-1"></i>Agregar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Ciudad</th>
+                                        <th>Distrito</th>
+                                        <th style="width: 12rem;">Precio de envío</th>
+                                        <th class="text-center">Activo</th>
+                                        <th class="text-center">Guardar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="zona : ${zonas}" th:classappend="${!zona.activo} ? 'text-secondary'">
+                                        <td th:text="${zona.ciudad}">Lima</td>
+                                        <td class="fw-semibold" th:text="${zona.distrito}">Miraflores</td>
+                                        <td>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">S/</span>
+                                                <input type="number" class="form-control" name="precioEnvio"
+                                                       min="0" step="0.10" required
+                                                       th:form="${'zona-' + zona.idZona}"
+                                                       th:value="${zona.precioEnvio}">
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <input class="form-check-input" type="checkbox" name="activo" value="true"
+                                                   th:form="${'zona-' + zona.idZona}"
+                                                   th:checked="${zona.activo}"
+                                                   th:attr="aria-label=${'Activo ' + zona.distrito}">
+                                        </td>
+                                        <td class="text-center">
+                                            <form th:id="${'zona-' + zona.idZona}"
+                                                  th:action="@{/admin/zonas-envio/{id}(id=${zona.idZona})}"
+                                                  method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-dark"
+                                                        title="Guardar cambios">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(zonas)}">
+                                        <td colspan="5" class="text-center py-5 text-secondary"><div class="tabla-vacia">
+                                            Aún no hay distritos. Ejecuta la parte de zona_envio de datos.sql o agrégalos arriba.</div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

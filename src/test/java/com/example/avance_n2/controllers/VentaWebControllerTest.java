@@ -6,6 +6,8 @@ import com.example.avance_n2.repository.CarritoRepository;
 import com.example.avance_n2.repository.DetalleVentaWebRepository;
 import com.example.avance_n2.repository.ProductoVariacionRepository;
 import com.example.avance_n2.repository.VentaWebRepository;
+import com.example.avance_n2.repository.ZonaEnvioRepository;
+import com.example.avance_n2.services.MercadoPagoService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,6 +49,12 @@ class VentaWebControllerTest {
     @Mock
     private DetalleVentaWebRepository detalleVentaWebRepository;
 
+    @Mock
+    private ZonaEnvioRepository zonaEnvioRepository;
+
+    @Mock
+    private MercadoPagoService mercadoPagoService;
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -56,7 +64,9 @@ class VentaWebControllerTest {
                         ventaWebRepository,
                         carritoRepository,
                         variacionRepository,
-                        detalleVentaWebRepository
+                        detalleVentaWebRepository,
+                        zonaEnvioRepository,
+                        mercadoPagoService
                 ))
                 .build();
     }

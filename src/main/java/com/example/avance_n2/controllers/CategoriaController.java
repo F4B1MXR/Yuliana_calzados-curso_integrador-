@@ -5,6 +5,7 @@ import com.example.avance_n2.repository.CategoriaRepository;
 import com.example.avance_n2.validators.CategoriaValidator;
 
 import jakarta.validation.Valid;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -45,7 +46,8 @@ public class CategoriaController {
     @PostMapping("/guardar")
     public String guardar(
             @Valid @ModelAttribute("categoria") Categoria categoria,
-            BindingResult resultado) {
+            BindingResult resultado,
+            RedirectAttributes redirectAttributes) {
 
         // Ejecutar nuestro validador personalizado
         categoriaValidator.validate(categoria, resultado);
@@ -54,7 +56,11 @@ public class CategoriaController {
             return "categorias/formulario";
         }
 
+        boolean esNueva = categoria.getIdCategoria() == null;
         categoriaRepository.save(categoria);
+        redirectAttributes.addFlashAttribute("exito", esNueva
+                ? "Categoría creada exitosamente."
+                : "Categoría actualizada exitosamente.");
 
         return "redirect:/categorias";
     }

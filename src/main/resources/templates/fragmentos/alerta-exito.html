@@ -1,0 +1,30 @@
+<!-- Aviso verde de "... creado exitosamente" (mismo diseño que "Añadido al carrito").
+     Usa el atributo flash "exito". -->
+<div th:fragment="alerta" th:if="${exito}"
+     class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+    <div id="toastExito" class="toast align-items-center text-bg-success border-0 shadow"
+         role="status" aria-live="polite" aria-atomic="true" data-bs-delay="3000"
+         style="width: min(350px, calc(100vw - 2rem));">
+        <div class="d-flex">
+            <div class="toast-body d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill" style="flex-shrink: 0; font-size: 1.1rem;"></i>
+                <span th:text="${exito}">Creado exitosamente</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        </div>
+    </div>
+    <script>
+        window.addEventListener("load", function () {
+            var toast = document.getElementById("toastExito");
+            if (!toast) {
+                return;
+            }
+            if (window.bootstrap && window.bootstrap.Toast) {
+                window.bootstrap.Toast.getOrCreateInstance(toast).show();
+            } else {
+                toast.classList.add("show");
+            }
+        });
+    </script>
+</div>

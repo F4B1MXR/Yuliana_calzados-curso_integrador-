@@ -19,11 +19,11 @@
 
     <div class="admin-shell">
 
-        <div th:replace="~{fragmentos/vend-sidebar :: sidebar('cajas')}"></div>
+        <div th:replace="${esAdmin} ? ~{fragmentos/admin-sidebar :: sidebar('cajas')} : ~{fragmentos/vend-sidebar :: sidebar('cajas')}"></div>
 
         <div class="admin-main">
 
-            <div th:replace="~{fragmentos/vend-topbar :: topbar('Cierre de caja', 'Revisa el resumen y registra el cierre de tu turno')}"></div>
+            <div th:replace="${esAdmin} ? ~{fragmentos/admin-topbar :: topbar('Cierre de caja', 'Revisa el resumen y registra el cierre de la caja')} : ~{fragmentos/vend-topbar :: topbar('Cierre de caja', 'Revisa el resumen y registra el cierre de tu turno')}"></div>
 
             <main class="admin-content cierre-caja">
                 <div class="cierre-caja-heading">
@@ -95,42 +95,51 @@
                     <section class="cierre-card cierre-registro" aria-labelledby="registro-title">
                         <h2 id="registro-title">Registrar cierre</h2>
                         <p class="cierre-registro-descripcion">
-                            Cuenta el dinero disponible y confirma el monto registrado.
+                            El monto registrado se calcula automáticamente con el monto inicial
+                            y las ventas pagadas de la caja.
                         </p>
+
+                        <div class="alert alert-danger py-2 small" role="alert" th:if="${error}" th:text="${error}">
+                            Error
+                        </div>
 
                         <form th:action="@{/cajas/cerrar/{id}(id=${caja.idCaja})}"
                               method="post"
                               class="cierre-form"
                               id="formularioCierre">
+                            <ul class="list-unstyled small text-secondary mb-0">
+                                <li class="d-flex justify-content-between">
+                                    <span>Vendedor</span>
+                                    <span th:text="${caja.vendedor.nombreTra + ' ' + caja.vendedor.apellidoTra}">Vendedor</span>
+                                </li>
+                                <li class="d-flex justify-content-between">
+                                    <span>Monto inicial</span>
+                                    <span th:text="${'S/ ' + #numbers.formatDecimal(montoInicial, 1, 2)}">S/ 0.00</span>
+                                </li>
+                                <li class="d-flex justify-content-between">
+                                    <span>+ Ventas del turno</span>
+                                    <span th:text="${'S/ ' + #numbers.formatDecimal(totalVentas, 1, 2)}">S/ 0.00</span>
+                                </li>
+                            </ul>
+
                             <div class="monto-esperado">
-                                <span>Monto esperado</span>
-                                <strong th:text="${'S/ ' + #numbers.formatDecimal(totalVentas, 1, 2)}">
+                                <span>Monto registrado</span>
+                                <strong th:text="${'S/ ' + #numbers.formatDecimal(montoRegistrado, 1, 2)}">
                                     S/ 0.00
                                 </strong>
                             </div>
 
                             <div>
-                                <label for="montoFinalCaja" class="form-label">Monto registrado</label>
-                                <div class="input-group cierre-input-group">
-                                    <span class="input-group-text">S/</span>
-                                    <input type="number"
-                                           id="montoFinalCaja"
-                                           name="montoFinalCaja"
-                                           class="form-control"
-                                           min="0"
-                                           step="0.01"
-                                           th:value="${totalVentas}"
-                                           inputmode="decimal"
-                                           required>
-                                </div>
-                            </div>
-
-                            <div class="cierre-diferencia"
-                                 id="panelDiferencia"
-                                 th:data-total-esperado="${totalVentas}"
-                                 aria-live="polite">
-                                <span>Diferencia</span>
-                                <strong id="valorDiferencia">Ingresa el monto</strong>
+                                <label for="observacionCaja" class="form-label">
+                                    Observación <span class="text-secondary fw-normal">(opcional)</span>
+                                </label>
+                                <textarea id="observacionCaja"
+                                          name="observacionCaja"
+                                          class="form-control"
+                                          rows="3"
+                                          maxlength="500"
+                                          placeholder="Ej. Se entregó vuelto de S/ 5 con monedas de otra caja."></textarea>
+                                <div class="form-text">El administrador podrá ver esta observación.</div>
                             </div>
 
                             <div class="cierre-form-actions">
@@ -147,28 +156,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        const panelDiferencia = document.getElementById("panelDiferencia");
-        const montoFinalCaja = document.getElementById("montoFinalCaja");
-        const valorDiferencia = document.getElementById("valorDiferencia");
-        const totalEsperado = Number(panelDiferencia.dataset.totalEsperado);
-
-        montoFinalCaja.addEventListener("input", function () {
-            if (montoFinalCaja.value === "") {
-                valorDiferencia.textContent = "Ingresa el monto";
-                panelDiferencia.classList.remove("diferencia-ok", "diferencia-alerta");
-                return;
-            }
-
-            const diferencia = Number(montoFinalCaja.value) - totalEsperado;
-            panelDiferencia.classList.toggle("diferencia-ok", diferencia === 0);
-            panelDiferencia.classList.toggle("diferencia-alerta", diferencia !== 0);
-            valorDiferencia.textContent = (diferencia < 0 ? "- " : "")
-                + "S/ " + Math.abs(diferencia).toFixed(2);
-        });
-
-        montoFinalCaja.dispatchEvent(new Event("input"));
-    </script>
 
 </body>
 </html>

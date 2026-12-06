@@ -7,6 +7,7 @@ import com.example.avance_n2.repository.ClienteRepository;
 import com.example.avance_n2.repository.UsuarioRepository;
 
 import jakarta.validation.Valid;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -55,7 +56,8 @@ public class TrabajadorController {
     public String guardar(
             @Valid @ModelAttribute("trabajador") Trabajador trabajador,
             BindingResult resultado,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         Integer idUsuario = null;
 
@@ -102,7 +104,11 @@ public class TrabajadorController {
                 .orElseThrow();
 
         trabajador.setUsuario(usuario);
+        boolean esNuevo = !trabajadorRepository.existsById(idUsuario);
         trabajadorRepository.save(trabajador);
+        redirectAttributes.addFlashAttribute("exito", esNuevo
+                ? "Trabajador creado exitosamente."
+                : "Trabajador actualizado exitosamente.");
 
         return "redirect:/trabajadores";
     }

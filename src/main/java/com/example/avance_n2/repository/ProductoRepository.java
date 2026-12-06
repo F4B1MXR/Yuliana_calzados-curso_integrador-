@@ -11,4 +11,9 @@ public interface ProductoRepository
     List<Producto> findByEstadoProdOrderByModeloProdAsc(
         Producto.EstadoProducto estadoProd
     );
+
+    // Productos activos marcados como oferta por el administrador
+    List<Producto> findByEstadoProdAndEnOfertaTrueOrderByModeloProdAsc(
+        Producto.EstadoProducto estadoProd
+    );
 }

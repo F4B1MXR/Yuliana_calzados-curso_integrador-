@@ -63,7 +63,8 @@ public class UsuarioController {
     public String crear(
             @Valid @ModelAttribute("formulario")
                 UsuarioRegistroForm formulario,
-            BindingResult resultado) {
+            BindingResult resultado,
+            RedirectAttributes redirectAttributes) {
 
         if (formulario.getCorreoUsu() != null) {
             formulario.setCorreoUsu(
@@ -131,6 +132,7 @@ public class UsuarioController {
             usuario.setTrabajador(trabajador);
         }
 
+        redirectAttributes.addFlashAttribute("exito", "Usuario creado exitosamente.");
         return "redirect:/usuarios";
     }
 
@@ -139,7 +141,8 @@ public class UsuarioController {
     public String guardar(
             @Valid @ModelAttribute("usuario")
                 UsuarioEdicionForm formulario,
-            BindingResult resultado) {
+            BindingResult resultado,
+            RedirectAttributes redirectAttributes) {
 
         if (formulario.getIdUsuario() == null) {
             return "usuarios/formulario";
@@ -241,6 +244,7 @@ public class UsuarioController {
             trabajadorRepository.save(trabajador);
         }
 
+        redirectAttributes.addFlashAttribute("exito", "Usuario actualizado exitosamente.");
         return "redirect:/usuarios";
     }
 

@@ -79,120 +79,47 @@
     <div class="container my-5" id="ofertas">
         <h2 class="text-center mb-4">Ofertas Especiales</h2>
         <div class="row g-4">
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{/img/stilleto_clasico.jpeg}" class="card-img-top" style="height: 250px; object-fit: cover;"
-                        alt="Tacón Stiletto Negro">
+            <div class="col-12 col-md-6 col-lg-4" th:each="producto : ${ofertas}">
+                <div class="card h-100 shadow-sm position-relative">
+                    <span class="badge text-bg-danger position-absolute top-0 start-0 m-2">Oferta</span>
+                    <span class="badge text-bg-warning position-absolute top-0 end-0 m-2"
+                        th:with="stock=${stockPorProducto[producto.idProducto]}"
+                        th:if="${stock != null and stock > 0 and stock <= limiteUltimasUnidades}">
+                        ¡Últimas unidades!
+                    </span>
+                    <img th:src="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}"
+                        class="card-img-top" style="height: 250px; object-fit: cover;"
+                        th:alt="${producto.modeloProd}">
                     <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Stiletto Clásico</h5>
-                        <p class="card-text text-muted">Tacón fino de 9 cm con acabado charol y plantilla acolchada.</p>
-                        <span class="precio-actual">S/ 149.90</span>
-                        <span class="precio-anterior">S/ 179.90</span>
-                        <button type="button" class="btn  mt-auto text-white btn-detalle" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle" data-id="1" data-producto="Stiletto Clásico" data-precio="149.90"
-                            th:data-imagen="@{/img/stilleto_clasico.jpeg}">
-                            Ver detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{/img/sandalia_glam.jpeg}" class="card-img-top" style="height: 250px; object-fit: cover;"
-                        alt="Sandalias de Fiesta">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Sandalia Glam Dorada</h5>
-                        <p class="card-text text-muted">Diseño con tiras finas cruzadas y acabado metalizado ideal para
-                            eventos.</p>
-                        <span class="precio-actual">S/ 119.90</span>
-                        <span class="precio-anterior">S/ 149.90</span>
+                        <h5 class="card-title" th:text="${producto.modeloProd}">Producto</h5>
+                        <p class="card-text text-muted"
+                            th:text="${#strings.isEmpty(producto.descripcionProd) ? 'Calzado para cada ocasión.' : producto.descripcionProd}">
+                        </p>
+                        <div class="mb-3">
+                            <span class="precio-actual"
+                                th:text="|S/ ${#numbers.formatDecimal(producto.precioVenta, 1, 2)}|">S/ 0.00</span>
+                            <span class="precio-anterior"
+                                th:text="|S/ ${#numbers.formatDecimal(producto.precioProd, 1, 2)}|">S/ 0.00</span>
+                        </div>
                         <button type="button" class="btn mt-auto text-white btn-detalle" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle" data-id="2" data-producto="Sandalia Glam Dorada" data-precio="119.90"
-                            th:data-imagen="@{/img/sandalia_glam.jpeg}">
-                            Ver detalles
+                            data-bs-target="#modalDetalle"
+                            th:data-id="${producto.idProducto}"
+                            th:data-producto="${producto.modeloProd}"
+                            th:data-descripcion="${producto.descripcionProd}"
+                            th:data-categoria="${producto.categoria.nombreCat}"
+                            th:data-precio="${producto.precioVenta}"
+                            th:data-imagen="${producto.imagenProd != null ? producto.imagenProd : '/img/banner-coleccion.png'}">
+                            <i class="bi bi-bag me-1"></i>
+                            Comprar
                         </button>
                     </div>
                 </div>
             </div>
 
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{/img/sneaker_urbana.jpeg}" class="card-img-top" style="height: 250px; object-fit: cover;"
-                        alt="Zapatilla Casual">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Sneaker Urbana</h5>
-                        <p class="card-text text-muted">Suela ligera antideslizante y máxima comodidad diaria.</p>
-                        <span class="precio-actual">S/ 99.90</span>
-                        <span class="precio-anterior">S/ 139.90</span>
-                        <button type="button" class="btn btn mt-auto text-white mt-auto btn-detalle" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle" data-id="3" data-producto="Sneaker Urbana" data-precio="99.90"
-                            th:data-imagen="@{/img/sneaker_urbana.jpeg}">
-                            Ver detalles
-                        </button>
-                    </div>
-                </div>
+            <div class="col-12 text-center text-muted" th:if="${#lists.isEmpty(ofertas)}">
+                Pronto tendremos nuevas ofertas. Mientras tanto, revisa
+                <a th:href="@{/coleccion}">nuestra colección</a>.
             </div>
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{/img/botin_cafe.jpeg}" class="card-img-top" style="height: 250px; object-fit: cover;"
-                        alt="Botines Casuales">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Botín Café</h5>
-                        <p class="card-text text-muted">Ajuste elástico lateral con tacón ancho de 5 cm para uso
-                            prolongado.</p>
-                        <span class="precio-actual">S/ 119.90</span>
-                        <span class="precio-anterior">S/ 169.90</span>
-                        <button type="button" class="btn mt-auto text-white btn-detalle" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle" data-id="4" data-producto="Botín Cafe" data-precio="119.90"
-                            th:data-imagen="@{/img/botin_cafe.jpeg}">
-                            Ver detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{/img/mocasin.jpeg}" class="card-img-top" style="height: 250px; object-fit: cover;"
-                        alt="Mocasín Clásico">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Mocasín Morado</h5>
-                        <p class="card-text text-muted">Estilo ejecutivo con detalle de hebilla metálica y suela
-                            flexible.</p>
-                        <span class="precio-actual">S/ 109.90</span>
-                        <span class="precio-anterior">S/ 169.90</span>
-                        <button type="button" class="btn mt-auto text-white btn-detalle" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle" data-id="5" data-producto="Mocasín Morado" data-precio="109.90"
-                            th:data-imagen="@{/img/mocasin.jpeg}">
-                            Ver detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                    <img th:src="@{/img/botin_cafe.avif}"
-                        class="card-img-top" style="height: 250px; object-fit: cover;" alt="Botín Camel con Remaches">
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">Botín Camel Vintage</h5>
-                        <p class="card-text text-muted">Acabado estilo nobuck en tono mostaza/camel, cierre lateral,
-                            remaches
-                            metálicos y hebilla decorativa.</p>
-                        <span class="precio-actual">S/ 89.90</span>
-                        <span class="precio-anterior">S/ 159.90</span>
-                        <button type="button" class="btn mt-auto text-white btn-detalle" data-bs-toggle="modal"
-                            data-bs-target="#modalDetalle" data-id="6" data-producto="Botín Camel Vintage" data-precio="89.90"
-                            th:data-imagen="@{/img/botin_cafe.avif}">
-                            Ver detalles
-                        </button>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </div>
     <!---->

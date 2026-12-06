@@ -7,6 +7,7 @@ import com.example.avance_n2.repository.ProductoRepository;
 import com.example.avance_n2.repository.ProductoVariacionRepository;
 
 import jakarta.validation.Valid;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -52,7 +53,8 @@ public class ProductoVariacionController {
             @Valid @ModelAttribute("variacion") ProductoVariacion variacion,
             BindingResult resultado,
             @RequestParam("idProducto") Integer idProducto,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         // Buscar el producto seleccionado
         Producto producto = productoRepository.findById(idProducto)
@@ -75,7 +77,11 @@ public class ProductoVariacionController {
         }
 
         // Guardar la variación
+        boolean esNueva = variacion.getIdVariacion() == null;
         variacionRepository.save(variacion);
+        redirectAttributes.addFlashAttribute("exito", esNueva
+                ? "Variación creada exitosamente."
+                : "Variación actualizada exitosamente.");
 
         return "redirect:/variaciones";
     }

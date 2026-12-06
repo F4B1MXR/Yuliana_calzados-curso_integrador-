@@ -27,11 +27,13 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/", "/index", "/login", "/registro",
-                    "/coleccion", "/carrito", "/contacto",
-                    "/css/**", "/js/**", "/img/**",
+                    "/coleccion", "/carrito", "/contacto", "/contacto/gracias",
+                    "/css/**", "/js/**", "/img/**", "/manuales/manual-cliente.pdf",
                     "/uploads/**", "/webjars/**", "/error"
                 ).permitAll()
-                .requestMatchers("/mi-perfil/**").hasRole("Cliente")
+                .requestMatchers("/manuales/manual-vendedor.pdf").hasAnyRole("Vendedor", "Administrador")
+                .requestMatchers("/manuales/manual-administrador.pdf").hasRole("Administrador")
+                .requestMatchers("/mi-perfil/**", "/pagos/**").hasRole("Cliente")
                 .requestMatchers("/ventas-web/comprar/**")
                     .hasRole("Cliente")
                 .requestMatchers("/admin/**", "/usuarios/**",
@@ -39,9 +41,10 @@ public class SecurityConfig {
                     "/categorias/**", "/variaciones/**",
                     "/ventas-web/**", "/detalles-ventas-web/**")
                     .hasRole("Administrador")
+                .requestMatchers("/cajas/**")
+                    .hasAnyRole("Vendedor", "Administrador")
                 .requestMatchers("/ventas-fisicas/**",
-                    "/detalles-ventas-fisicas/**",
-                    "/cajas/**")
+                    "/detalles-ventas-fisicas/**")
                     .hasRole("Vendedor")
                 .requestMatchers("/api/carrito/**", "/checkout",
                     "/confirmacion")

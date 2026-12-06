@@ -134,6 +134,24 @@
                         <div class="card-body px-4 pt-3">
                             <dl class="mb-0">
                                 <dt class="small text-secondary fw-normal">
+                                    Tipo de entrega
+                                </dt>
+                                <dd class="fw-semibold mb-3"
+                                    th:text="${ventaWeb.tipoEntregaWeb == 'Recojo'
+                                        ? 'Recojo en tienda'
+                                        : 'Delivery' + (ventaWeb.zonaEnvio != null
+                                            ? ' - ' + ventaWeb.zonaEnvio.distrito + ' (' + ventaWeb.zonaEnvio.ciudad + ')'
+                                            : '')}">
+                                    Delivery
+                                </dd>
+                                <dt class="small text-secondary fw-normal">
+                                    Costo de envío
+                                </dt>
+                                <dd class="fw-semibold mb-3"
+                                    th:text="${'S/ ' + #numbers.formatDecimal(ventaWeb.costoEnvioWeb, 1, 2)}">
+                                    S/ 0.00
+                                </dd>
+                                <dt class="small text-secondary fw-normal">
                                     Dirección de envío
                                 </dt>
                                 <dd class="fw-semibold mb-3"

@@ -155,6 +155,70 @@ i:hover{
     background-color: var(--cafe-oscuro);
 }
 
+/* FOOTER NUEVO */
+.footer-beneficios {
+    background-color: var(--cafe);
+    color: var(--marfil);
+}
+
+.footer-marca {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.footer-texto,
+.footer-inferior {
+    color: rgba(250, 247, 242, .65);
+}
+
+.footer-titulo {
+    color: var(--dorado);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+}
+
+.footer-links li {
+    margin-bottom: .6rem;
+    color: rgba(250, 247, 242, .75);
+    font-size: .95rem;
+}
+
+.footer-links a {
+    color: rgba(250, 247, 242, .75);
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.footer-links a:hover {
+    color: var(--dorado);
+}
+
+.footer-red {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(250, 247, 242, .3);
+    color: var(--marfil);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all .2s;
+}
+
+.footer-red:hover {
+    background-color: var(--dorado);
+    border-color: var(--dorado);
+    color: var(--cafe-oscuro);
+}
+
+.footer-inferior {
+    border-top: 1px solid rgba(250, 247, 242, .15);
+}
+
 /*  */
 
 .mapaWeb{
@@ -325,12 +389,16 @@ i:hover{
     box-shadow: 0 0 0 0.2rem rgba(139, 107, 79, 0.16);
 }
 
-@media (min-width: 1360px) {
+/* Filtros a la izquierda y productos a la derecha, sin taparse */
+@media (min-width: 992px) {
     .coleccion-layout {
         display: grid;
-        grid-template-columns: minmax(90px, 1fr) minmax(0, 1320px) minmax(90px, 1fr);
+        grid-template-columns: 250px minmax(0, 1fr);
         align-items: start;
-        gap: 16px;
+        gap: 2rem;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
     }
 
     .coleccion-layout > aside {
@@ -342,30 +410,17 @@ i:hover{
 
     .coleccion-main .filtros-coleccion {
         position: sticky;
-        top: 1.5rem;
-        padding: 0.65rem;
-    }
-
-    .coleccion-main .filtros-coleccion > .d-flex {
-        flex-wrap: wrap;
-        gap: 0.25rem;
-    }
-
-    .coleccion-main .filtros-coleccion .row.g-2 > div {
-        flex: 0 0 100%;
-        width: 100%;
+        top: 6rem;
     }
 
     .coleccion-productos {
         grid-column: 2;
         grid-row: 1;
         width: 100%;
-        max-width: 1320px;
-        margin: 0 auto;
     }
 }
 
-@media (max-width: 1359.98px) {
+@media (max-width: 991.98px) {
     .coleccion-layout {
         display: block;
     }
@@ -1098,4 +1153,46 @@ i:hover{
     background-color: transparent;
     color: inherit;
     box-shadow: none;
+}
+/* Opciones del checkout (mis datos / otra persona, delivery / recojo):
+   la opción no elegida se ve clara y legible, la elegida en café oscuro */
+#formCheckout .btn-check + .btn-outline-dark {
+    background-color: #fff;
+    color: var(--cafe-oscuro);
+    border-color: #d8cabd;
+}
+
+#formCheckout .btn-check + .btn-outline-dark:hover {
+    background-color: var(--marfil);
+    color: var(--cafe-oscuro);
+}
+
+#formCheckout .btn-check:checked + .btn-outline-dark {
+    background-color: var(--cafe-oscuro);
+    border-color: var(--cafe-oscuro);
+    color: #fff;
+}
+
+/* Botones tipo enlace sin fondo */
+.btn.btn-link:not(.btn-cuenta),
+.btn.btn-link:not(.btn-cuenta):hover {
+    background-color: transparent;
+}
+
+/* Menú del celular: íconos de cuenta, ayuda y carrito centrados */
+@media (max-width: 991.98px) {
+    .navbar .navbar-collapse {
+        text-align: center;
+        padding-bottom: 0.75rem;
+    }
+
+    .navbar .navbar-collapse > a,
+    .navbar .navbar-collapse > i {
+        margin: 0 0.5rem;
+    }
+
+    .navbar .navbar-collapse > .dropdown {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
 }

@@ -3,6 +3,7 @@ package com.example.avance_n2.models;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -34,6 +35,10 @@ public class Caja {
     @DecimalMin(value = "0.00", message = "El monto final no puede ser negativo")
     @Column(name = "monto_final_caja", precision = 10, scale = 2)
     private BigDecimal montoFinalCaja;
+
+    @Size(max = 500, message = "La observación no puede superar los 500 caracteres")
+    @Column(name = "observacion_caja", length = 500)
+    private String observacionCaja;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_caja", nullable = false)
@@ -88,6 +93,14 @@ public class Caja {
 
     public void setMontoFinalCaja(BigDecimal montoFinalCaja) {
         this.montoFinalCaja = montoFinalCaja;
+    }
+
+    public String getObservacionCaja() {
+        return observacionCaja;
+    }
+
+    public void setObservacionCaja(String observacionCaja) {
+        this.observacionCaja = observacionCaja;
     }
 
     public EstadoCaja getEstadoCaja() {

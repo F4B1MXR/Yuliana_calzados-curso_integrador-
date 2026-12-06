@@ -164,3 +164,105 @@ INSERT INTO producto_variacion (id_producto, talla, stock, color_pv) VALUES
 (18, '38', 9, 'Negro'),
 (18, '39', 6, 'Blanco')
 ON DUPLICATE KEY UPDATE stock = VALUES(stock);
+-- Ofertas de ejemplo (el administrador puede cambiarlas desde Productos > Editar)
+UPDATE productos SET en_oferta = TRUE, precio_oferta = 129.90 WHERE id_producto = 1;
+UPDATE productos SET en_oferta = TRUE, precio_oferta = 99.90 WHERE id_producto = 2;
+UPDATE productos SET en_oferta = TRUE, precio_oferta = 84.90 WHERE id_producto = 3;
+
+-- Distritos con delivery y su precio de envío (el administrador puede cambiarlos)
+-- Trujillo: la tienda está en Trujillo, por eso el envío es más barato.
+-- Lima: zona 1 (céntricos) S/ 20, zona 2 S/ 25, zona 3 (balnearios y lejanos) S/ 30.
+INSERT INTO zona_envio (ciudad_zona, distrito_zona, precio_envio)
+VALUES
+('Trujillo', 'Trujillo', 7.00),
+('Trujillo', 'Víctor Larco Herrera', 8.00),
+('Trujillo', 'La Esperanza', 10.00),
+('Trujillo', 'El Porvenir', 10.00),
+('Trujillo', 'Florencia de Mora', 10.00),
+('Trujillo', 'Alto Trujillo', 12.00),
+('Trujillo', 'Huanchaco', 12.00),
+('Trujillo', 'Moche', 12.00),
+('Trujillo', 'Laredo', 12.00),
+('Trujillo', 'Salaverry', 15.00),
+('Lima', 'Cercado de Lima', 20.00),
+('Lima', 'Breña', 20.00),
+('Lima', 'Jesús María', 20.00),
+('Lima', 'La Victoria', 20.00),
+('Lima', 'Lince', 20.00),
+('Lima', 'Magdalena del Mar', 20.00),
+('Lima', 'Miraflores', 20.00),
+('Lima', 'Pueblo Libre', 20.00),
+('Lima', 'Rímac', 20.00),
+('Lima', 'San Borja', 20.00),
+('Lima', 'San Isidro', 20.00),
+('Lima', 'San Miguel', 20.00),
+('Lima', 'Santiago de Surco', 20.00),
+('Lima', 'Surquillo', 20.00),
+('Lima', 'Barranco', 20.00),
+('Lima', 'San Luis', 20.00),
+('Lima', 'Ate', 25.00),
+('Lima', 'Callao', 25.00),
+('Lima', 'Bellavista', 25.00),
+('Lima', 'Carmen de la Legua Reynoso', 25.00),
+('Lima', 'Chorrillos', 25.00),
+('Lima', 'Comas', 25.00),
+('Lima', 'El Agustino', 25.00),
+('Lima', 'Independencia', 25.00),
+('Lima', 'La Molina', 25.00),
+('Lima', 'La Perla', 25.00),
+('Lima', 'La Punta', 25.00),
+('Lima', 'Los Olivos', 25.00),
+('Lima', 'San Juan de Lurigancho', 25.00),
+('Lima', 'San Juan de Miraflores', 25.00),
+('Lima', 'San Martín de Porres', 25.00),
+('Lima', 'Santa Anita', 25.00),
+('Lima', 'Villa El Salvador', 25.00),
+('Lima', 'Villa María del Triunfo', 25.00),
+('Lima', 'Ventanilla', 25.00),
+('Lima', 'Mi Perú', 25.00),
+('Lima', 'Puente Piedra', 25.00),
+('Lima', 'Carabayllo', 25.00),
+('Lima', 'Chaclacayo', 25.00),
+('Lima', 'Lurigancho-Chosica', 25.00),
+('Lima', 'Cieneguilla', 25.00),
+('Lima', 'Pachacámac', 25.00),
+('Lima', 'Lurín', 25.00),
+('Lima', 'Ancón', 30.00),
+('Lima', 'Santa Rosa', 30.00),
+('Lima', 'Punta Hermosa', 30.00),
+('Lima', 'Punta Negra', 30.00),
+('Lima', 'San Bartolo', 30.00),
+('Lima', 'Santa María del Mar', 30.00),
+('Lima', 'Pucusana', 30.00)
+ON DUPLICATE KEY UPDATE precio_envio = VALUES(precio_envio);
+
+-- Delivery a todo el Perú: además de los distritos de Lima y Trujillo,
+-- cada región tiene un precio de envío por agencia.
+INSERT INTO zona_envio (ciudad_zona, distrito_zona, precio_envio)
+VALUES
+('Amazonas', 'Envío por agencia', 30.00),
+('Áncash', 'Envío por agencia', 20.00),
+('Apurímac', 'Envío por agencia', 30.00),
+('Arequipa', 'Envío por agencia', 25.00),
+('Ayacucho', 'Envío por agencia', 28.00),
+('Cajamarca', 'Envío por agencia', 22.00),
+('Cusco', 'Envío por agencia', 28.00),
+('Huancavelica', 'Envío por agencia', 28.00),
+('Huánuco', 'Envío por agencia', 28.00),
+('Ica', 'Envío por agencia', 20.00),
+('Junín', 'Envío por agencia', 25.00),
+('La Libertad (provincias)', 'Envío por agencia', 15.00),
+('Lambayeque', 'Envío por agencia', 18.00),
+('Lima (provincias)', 'Envío por agencia', 20.00),
+('Loreto', 'Envío por agencia', 35.00),
+('Madre de Dios', 'Envío por agencia', 35.00),
+('Moquegua', 'Envío por agencia', 28.00),
+('Pasco', 'Envío por agencia', 28.00),
+('Piura', 'Envío por agencia', 22.00),
+('Puno', 'Envío por agencia', 30.00),
+('San Martín', 'Envío por agencia', 30.00),
+('Tacna', 'Envío por agencia', 28.00),
+('Tumbes', 'Envío por agencia', 25.00),
+('Ucayali', 'Envío por agencia', 35.00)
+ON DUPLICATE KEY UPDATE precio_envio = VALUES(precio_envio);
+

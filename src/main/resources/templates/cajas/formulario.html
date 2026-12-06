@@ -53,7 +53,7 @@
                             </span>
                             <div>
                                 <h2 class="h5 fw-bold mb-1">Información de la caja</h2>
-                                <p class="text-secondary small mb-0">Selecciona al vendedor e indica el monto inicial.</p>
+                                <p class="text-secondary small mb-0">Indica el monto inicial de tu caja.</p>
                             </div>
                         </div>
 
@@ -69,29 +69,17 @@
                             <input type="hidden" th:field="*{idCaja}">
 
                             <div class="row g-4">
-                                <div class="col-12">
-                                    <label for="vendedor" class="form-label fw-semibold">
-                                        Vendedor <span class="text-danger">*</span>
+                                <div class="col-12 col-md-6">
+                                    <label for="vendedorNombre" class="form-label fw-semibold">
+                                        Vendedor
                                     </label>
-                                    <select id="vendedor"
-                                            name="vendedorId"
-                                            class="form-select"
-                                            required
-                                            th:classappend="${#fields.hasErrors('vendedor')} ? 'is-invalid' : ''">
-                                        <option value="">Selecciona un vendedor</option>
-                                        <option th:each="trabajador : ${trabajadores}"
-                                                th:value="${trabajador.idTrabajador}"
-                                                th:text="${trabajador.nombreTra + ' ' + trabajador.apellidoTra}"
-                                                th:selected="${caja.vendedor != null
-                                                and caja.vendedor.idTrabajador == trabajador.idTrabajador}">
-                                        </option>
-                                    </select>
-                                    <div class="invalid-feedback"
-                                         th:if="${#fields.hasErrors('vendedor')}"
-                                         th:errors="*{vendedor}">
-                                    </div>
-                                    <div th:if="${#lists.isEmpty(trabajadores)}" class="form-text text-danger">
-                                        No hay trabajadores disponibles para asignar a esta caja.
+                                    <input type="text"
+                                           id="vendedorNombre"
+                                           class="form-control bg-light"
+                                           th:value="${caja.vendedor != null ? caja.vendedor.nombreTra + ' ' + caja.vendedor.apellidoTra : ''}"
+                                           readonly>
+                                    <div class="form-text">
+                                        La caja se registra a nombre del vendedor que inició sesión.
                                     </div>
                                 </div>
 

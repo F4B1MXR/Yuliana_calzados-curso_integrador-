@@ -171,6 +171,24 @@
                              th:errors="*{telefono}">
                         </div>
                     </div>
+
+                    <div class="col-12">
+                        <label for="direccion" class="form-label">Dirección de entrega</label>
+                        <input id="direccion"
+                               type="text"
+                               th:field="*{direccion}"
+                               class="form-control"
+                               maxlength="255"
+                               placeholder="Av. España 123, Dpto / Casa"
+                               autocomplete="street-address"
+                               th:classappend="${#fields.hasErrors('direccion')}
+                                   ? 'is-invalid' : ''">
+                        <div class="form-text">Se usará al elegir "Usar mis datos" en el pago.</div>
+                        <div class="invalid-feedback d-block"
+                             th:if="${#fields.hasErrors('direccion')}"
+                             th:errors="*{direccion}">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="perfil-password-section">
@@ -284,6 +302,9 @@
              role="tabpanel"
              aria-labelledby="mis-pedidos-tab"
              tabindex="0">
+                <div class="alert alert-success" role="alert" th:if="${mensajePago}" th:text="${mensajePago}"></div>
+                <div class="alert alert-warning" role="alert" th:if="${errorPago}" th:text="${errorPago}"></div>
+
             <section class="perfil-orders" aria-labelledby="pedidos-title">
             <div class="perfil-orders__heading">
                 <div>
@@ -347,6 +368,22 @@
                                 S/ 0.00
                             </strong>
                         </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3"
+                         th:if="${pedido.metodoPagoWeb == 'MercadoPago' and pedido.estadoPagoWeb != 'Pagado'}">
+                        <a class="btn btn-sm btn-primary"
+                           th:href="@{/pagos/mercadopago/{id}/pagar(id=${pedido.idVentaWeb})}">
+                            <i class="bi bi-credit-card me-1"></i>
+                            Pagar con Mercado Pago
+                        </a>
+                        <form th:action="@{/pagos/mercadopago/{id}/verificar(id=${pedido.idVentaWeb})}"
+                              method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-dark">
+                                <i class="bi bi-arrow-repeat me-1"></i>
+                                Ya pagué, verificar pago
+                            </button>
+                        </form>
                     </div>
 
                     <details class="pedido-card__details">
@@ -470,12 +507,23 @@
         const pestanaInicial = (
             window.location.hash === "#mis-pedidos"
             || new URLSearchParams(window.location.search).has("pagina")
+            || document.querySelector("#mis-pedidos .alert") !== null
         )
             ? document.getElementById("mis-pedidos-tab")
             : document.getElementById("mis-datos-tab");
         if (pestanaInicial) {
             activarPestanaPerfil(pestanaInicial);
         }
+
+        // "Mis pedidos" del menú funciona aunque ya estés en Mi perfil
+        window.addEventListener("hashchange", () => {
+            const tab = window.location.hash === "#mis-pedidos"
+                ? document.getElementById("mis-pedidos-tab")
+                : document.getElementById("mis-datos-tab");
+            if (tab) {
+                activarPestanaPerfil(tab);
+            }
+        });
     </script>
 </body>
 </html>

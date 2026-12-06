@@ -1007,3 +1007,40 @@
         flex: 1 1 auto;
     }
 }
+
+/* RESPONSIVO: la barra superior no se sale de la pantalla en celular */
+.min-w-0 {
+    min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+    .admin-topbar {
+        gap: 0.5rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    .admin-topbar h1 {
+        font-size: 1rem;
+    }
+
+    .admin-topbar .dropdown > .btn {
+        padding-left: 0.4rem;
+        padding-right: 0.4rem;
+    }
+}
+
+/* En celular las tablas se deslizan de lado y las columnas no se aplastan */
+@media (max-width: 767.98px) {
+    .admin-main .table-responsive > .table {
+        min-width: 640px;
+    }
+
+    /* El mensaje de "no hay registros" se queda visible en la pantalla */
+    .admin-main .table-responsive .tabla-vacia {
+        position: sticky;
+        left: 1rem;
+        width: calc(100vw - 5rem);
+        max-width: 100%;
+    }
+}

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS Cliente (
     nombre_cli VARCHAR(100) NOT NULL,
     apellido_cli VARCHAR(100),
     telefono_cli VARCHAR(9),
+    direccion_cli VARCHAR(255) NULL,
     CONSTRAINT fk_cliente_usuario
         FOREIGN KEY (id_cliente)
         REFERENCES Usuarios(id_usuario)
@@ -43,6 +44,8 @@ CREATE TABLE IF NOT EXISTS productos (
     imagen_prod VARCHAR(255) NULL,
     estado_prod ENUM('Activo', 'Descontinuado') NOT NULL DEFAULT 'Activo',
     precio_prod DECIMAL(10,2) NOT NULL,
+    en_oferta BOOLEAN NOT NULL DEFAULT FALSE,
+    precio_oferta DECIMAL(10,2) NULL,
     id_categoria INT NOT NULL,
     CONSTRAINT chk_producto_precio CHECK (precio_prod > 0),
     CONSTRAINT fk_producto_categoria
@@ -108,6 +111,7 @@ CREATE TABLE IF NOT EXISTS caja (
     fecha_cierre_caja DATETIME NULL,
     monto_inicial_caja DECIMAL(10,2) NOT NULL,
     monto_final_caja DECIMAL(10,2) NULL,
+    observacion_caja VARCHAR(500) NULL,
     estado_caja ENUM('Abierta', 'Cerrada') NOT NULL DEFAULT 'Abierta',
     CONSTRAINT chk_caja_monto_inicial CHECK (monto_inicial_caja >= 0),
     CONSTRAINT chk_caja_monto_final
@@ -121,7 +125,6 @@ CREATE TABLE IF NOT EXISTS caja (
 
 CREATE TABLE IF NOT EXISTS venta_fisica (
     id_venta_fisica INT AUTO_INCREMENT PRIMARY KEY,
-    id_cliente INT NULL,
     id_vendedor INT NOT NULL,
     id_caja INT NOT NULL,
     fecha_vent_fis DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -136,11 +139,6 @@ CREATE TABLE IF NOT EXISTS venta_fisica (
     ) NOT NULL DEFAULT 'Completada',
     total_vent_fis DECIMAL(10,2) NOT NULL,
     CONSTRAINT chk_venta_fisica_total CHECK (total_vent_fis >= 0),
-    CONSTRAINT fk_venta_fisica_cliente
-        FOREIGN KEY (id_cliente)
-        REFERENCES Cliente(id_cliente)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
     CONSTRAINT fk_venta_fisica_trabajador
         FOREIGN KEY (id_vendedor)
         REFERENCES Trabajador(id_trabajador)
@@ -153,13 +151,23 @@ CREATE TABLE IF NOT EXISTS venta_fisica (
         ON DELETE RESTRICT
 );
 
+CREATE TABLE IF NOT EXISTS zona_envio (
+    id_zona INT AUTO_INCREMENT PRIMARY KEY,
+    ciudad_zona VARCHAR(30) NOT NULL,
+    distrito_zona VARCHAR(80) NOT NULL,
+    precio_envio DECIMAL(10,2) NOT NULL,
+    activo_zona BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT uq_zona_envio UNIQUE (ciudad_zona, distrito_zona),
+    CONSTRAINT chk_zona_precio CHECK (precio_envio >= 0)
+);
+
 CREATE TABLE IF NOT EXISTS venta_web (
     id_venta_web INT AUTO_INCREMENT PRIMARY KEY,
     id_carrito INT NOT NULL UNIQUE,
     fecha_vent_web DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     direccion_envio_web VARCHAR(255) NOT NULL,
     metodo_pago_web ENUM(
-        'Tarjeta', 'Yape_Plin', 'Transferencia'
+        'Tarjeta', 'Yape_Plin', 'Transferencia', 'MercadoPago'
     ) NOT NULL,
     estado_pago_web ENUM(
         'Pendiente', 'Pagado', 'Reembolsado', 'Fallido'
@@ -168,8 +176,16 @@ CREATE TABLE IF NOT EXISTS venta_web (
         'Pendiente', 'En preparación', 'Enviado',
         'Entregado', 'Cancelado', 'Anulado'
     ) NOT NULL DEFAULT 'Pendiente',
+    tipo_entrega_web ENUM('Delivery', 'Recojo') NOT NULL DEFAULT 'Delivery',
+    id_zona INT NULL,
+    costo_envio_web DECIMAL(10,2) NOT NULL DEFAULT 0,
     total_vent_web DECIMAL(10,2) NOT NULL,
     CONSTRAINT chk_venta_web_total CHECK (total_vent_web >= 0),
+    CONSTRAINT fk_venta_web_zona
+        FOREIGN KEY (id_zona)
+        REFERENCES zona_envio(id_zona)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
     CONSTRAINT fk_venta_web_carrito
         FOREIGN KEY (id_carrito)
         REFERENCES Carrito(id_carrito)
