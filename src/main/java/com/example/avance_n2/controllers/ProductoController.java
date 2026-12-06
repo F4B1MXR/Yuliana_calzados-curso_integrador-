@@ -126,9 +126,7 @@ public class ProductoController {
         productoParaGuardar.setDescripcionProd(producto.getDescripcionProd());
         productoParaGuardar.setEstadoProd(producto.getEstadoProd());
         productoParaGuardar.setPrecioProd(producto.getPrecioProd());
-        productoParaGuardar.setEnOferta(producto.isEnOferta());
-        productoParaGuardar.setPrecioOferta(
-            producto.isEnOferta() ? producto.getPrecioOferta() : null);
+        // Las ofertas se manejan en la sección "Ofertas" (/admin/ofertas)
         productoParaGuardar.setCategoria(categoria);
         if (rutaImagen != null) {
             productoParaGuardar.setImagenProd(rutaImagen);

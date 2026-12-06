@@ -164,7 +164,7 @@ INSERT INTO producto_variacion (id_producto, talla, stock, color_pv) VALUES
 (18, '38', 9, 'Negro'),
 (18, '39', 6, 'Blanco')
 ON DUPLICATE KEY UPDATE stock = VALUES(stock);
--- Ofertas de ejemplo (el administrador puede cambiarlas desde Productos > Editar)
+-- Ofertas de ejemplo (el administrador las cambia en el menú Ofertas)
 UPDATE productos SET en_oferta = TRUE, precio_oferta = 129.90 WHERE id_producto = 1;
 UPDATE productos SET en_oferta = TRUE, precio_oferta = 99.90 WHERE id_producto = 2;
 UPDATE productos SET en_oferta = TRUE, precio_oferta = 84.90 WHERE id_producto = 3;

@@ -29,6 +29,13 @@
             </li>
 
             <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'ofertas'} ? 'active'" th:href="@{/admin/ofertas}">
+                    <i class="bi bi-percent"></i>
+                    Ofertas
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a class="nav-link" th:classappend="${activo == 'categorias'} ? 'active'" th:href="@{/categorias}">
                     <i class="bi bi-tags"></i>
                     Categorías
