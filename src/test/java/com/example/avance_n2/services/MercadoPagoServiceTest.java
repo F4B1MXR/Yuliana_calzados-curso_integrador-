@@ -61,6 +61,21 @@ class MercadoPagoServiceTest {
     }
 
     @Test
+    void agregaLaUrlDeRetornoDeLaTiendaSinRetornoAutomaticoEnLocalhost() {
+        servidor.expect(requestTo("https://api.mercadopago.com/checkout/preferences"))
+                .andExpect(jsonPath("$.back_urls.success")
+                        .value("http://localhost:8080/pagos/mercadopago/retorno"))
+                .andExpect(jsonPath("$.auto_return").doesNotExist())
+                .andRespond(withSuccess(
+                        "{\"init_point\":\"https://mp/pagar\"}",
+                        MediaType.APPLICATION_JSON));
+
+        assertEquals("https://mp/pagar",
+                servicio.crearEnlaceDePago(venta, "http://localhost:8080/"));
+        servidor.verify();
+    }
+
+    @Test
     void detectaUnPagoAprobadoPorElMontoCorrecto() {
         servidor.expect(requestTo(org.hamcrest.Matchers.startsWith(
                         "https://api.mercadopago.com/v1/payments/search?external_reference=YUL-12")))

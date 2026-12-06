@@ -86,8 +86,11 @@ public class VentaWebController {
                 ? ""
                 : busqueda.trim().toLowerCase(Locale.ROOT);
 
-        List<VentaWeb> ventas = ventaWebRepository
-                .findAllByOrderByFechaVentWebDesc()
+        List<VentaWeb> todas = ventaWebRepository.findAllByOrderByFechaVentWebDesc();
+        // Antes de mostrar la lista, revisa en Mercado Pago los pedidos aún sin pagar
+        sincronizarPagosPendientes(todas);
+
+        List<VentaWeb> ventas = todas
                 .stream()
                 .filter(venta -> estado == null || estado.isBlank()
                         || estado.equals(venta.getEstadoVentWeb()))
@@ -106,6 +109,22 @@ public class VentaWebController {
         model.addAttribute("estadoFiltro", estado == null ? "" : estado);
         model.addAttribute("fechaFiltro", fecha);
         return "ventas-web/lista";
+    }
+
+    // Si un pedido pagado con Mercado Pago ya tiene el pago aprobado,
+    // lo marca como "Pagado" y pasa el pedido a "En preparación"
+    private void sincronizarPagosPendientes(List<VentaWeb> ventas) {
+        if (!mercadoPagoService.estaConfigurado()) {
+            return;
+        }
+        for (VentaWeb venta : ventas) {
+            if ("MercadoPago".equals(venta.getMetodoPagoWeb())
+                    && !"Pagado".equals(venta.getEstadoPagoWeb())
+                    && mercadoPagoService.tienePagoAprobado(venta)) {
+                MercadoPagoService.marcarComoPagado(venta);
+                ventaWebRepository.save(venta);
+            }
+        }
     }
 
     private boolean coincideBusqueda(VentaWeb venta, String termino) {
@@ -401,6 +420,7 @@ public class VentaWebController {
                         HttpStatus.NOT_FOUND,
                         "Pedido no encontrado."
                 ));
+        sincronizarPagosPendientes(List.of(venta));
 
         model.addAttribute("ventaWeb", venta);
         model.addAttribute(
