@@ -45,3 +45,5 @@ logs/
 .env.*
 !.env.example
 application-local.properties
+### Respaldos de la base de datos (no se suben a git) ###
+backups/

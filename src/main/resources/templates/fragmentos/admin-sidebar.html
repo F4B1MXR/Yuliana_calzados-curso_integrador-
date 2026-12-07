@@ -76,6 +76,13 @@
                     Envíos
                 </a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'respaldos'} ? 'active'" th:href="@{/admin/respaldos}">
+                    <i class="bi bi-database-check"></i>
+                    Respaldos
+                </a>
+            </li>
         </ul>
 
         <div class="mt-auto pt-4 border-top border-light border-opacity-10">
