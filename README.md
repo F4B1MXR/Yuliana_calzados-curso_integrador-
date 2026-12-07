@@ -35,7 +35,7 @@ Yuliana Calzados es un sistema web orientado a la venta de calzado femenino. Su 
 
 1. Clonar el repositorio desde GitHub.
 2. Crear la base de datos `yuliana_calzados3` en MySQL y ejecutar `schema_yuliana_calzados.sql` y `datos.sql`.
-3. (Opcional) Definir las variables `DB_USERNAME` y `DB_PASSWORD`; si no, se usan los valores locales de `application.properties`.
+3. Copiar `application-local.properties.example` a `src/main/resources/application-local.properties` y poner la contraseña de tu MySQL. Ese archivo no se sube a GitHub (está en `.gitignore`); en Render se usan las variables de entorno.
 4. Abrir una terminal en la carpeta del proyecto.
 5. Ejecutar la aplicación en Windows:
 
@@ -97,7 +97,7 @@ La contraseña de MySQL nunca se escribe en los scripts: se toma de la variable 
 
 ## Despliegue
 
-- **Variables de entorno:** `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `MP_ACCESS_TOKEN` (opcionales en local: si faltan se usa el MySQL local).
+- **Variables de entorno (obligatorias en Render):** `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `MP_ACCESS_TOKEN` y `APP_URL_PUBLICA`. En la PC, la base de datos se toma de `application-local.properties`.
 - **Maven:** `.\mvnw.cmd clean package` genera `target/avance_n2-0.0.1-SNAPSHOT.jar` (corre las pruebas antes).
 - **Docker:** el `Dockerfile` compila con Maven y ejecuta el `.jar` en Java 21 (puerto `PORT`, por defecto 10000). Ver `scripts/linux/desplegar.sh`.
 
