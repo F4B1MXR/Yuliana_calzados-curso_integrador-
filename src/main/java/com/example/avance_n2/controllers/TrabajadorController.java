@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * CRUD de trabajadores (vendedores y administradores).
+ */
 @Controller
 @RequestMapping("/trabajadores")
 public class TrabajadorController {

@@ -13,6 +13,9 @@ import jakarta.validation.constraints.Size;
                 columnNames = { "id_producto", "talla", "color_pv" }
         )
 })
+/**
+ * Modelo ProductoVariacion: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 public class ProductoVariacion {
 
     @Id

@@ -5,6 +5,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
+/**
+ * Validaciones de negocio de productos (precio, oferta, categoría).
+ */
 @Component
 public class ProductoValidator implements Validator {
 

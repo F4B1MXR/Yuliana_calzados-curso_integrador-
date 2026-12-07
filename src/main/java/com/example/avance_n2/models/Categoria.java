@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Modelo Categoria: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "categorias")
 public class Categoria {

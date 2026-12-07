@@ -106,6 +106,8 @@ public class RespaldoService {
             Files.deleteIfExists(destino);
             throw ex;
         }
+        com.example.avance_n2.monitoreo.MetricasNegocio.contar(
+            com.example.avance_n2.monitoreo.MetricasNegocio.RESPALDOS);
         return nombre;
     }
 
@@ -139,6 +141,24 @@ public class RespaldoService {
                 conexion.setAutoCommit(autoCommit);
             }
         }
+    }
+
+    /**
+     * Borra los respaldos con más de {@code dias} días de antigüedad, pero
+     * siempre conserva al menos los {@code minimo} más recientes.
+     * @return cantidad de respaldos borrados
+     */
+    public int eliminarAntiguos(int dias, int minimo) throws IOException {
+        List<Respaldo> respaldos = listar();
+        LocalDateTime limite = LocalDateTime.now().minusDays(dias);
+        int borrados = 0;
+        for (int i = minimo; i < respaldos.size(); i++) {
+            if (respaldos.get(i).fecha().isBefore(limite)) {
+                Files.deleteIfExists(carpeta.resolve(respaldos.get(i).nombre()));
+                borrados++;
+            }
+        }
+        return borrados;
     }
 
     public void eliminar(String nombre) throws IOException {

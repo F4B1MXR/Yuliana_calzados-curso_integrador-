@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * Guarda las imágenes de productos validando su tipo real (PNG, JPG o WEBP) y tamaño.
+ */
 @Service
 public class ProductoImagenStorageService {
 

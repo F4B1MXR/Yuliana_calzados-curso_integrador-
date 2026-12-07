@@ -35,6 +35,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Pedidos web: creación desde el checkout y gestión de estados por el administrador.
+ */
 @Controller
 @RequestMapping("/ventas-web")
 public class VentaWebController {
@@ -372,6 +375,8 @@ public class VentaWebController {
         venta.setTotalVentWeb(total);
 
         ventaWebRepository.save(venta);
+        com.example.avance_n2.monitoreo.MetricasNegocio.contar(
+            com.example.avance_n2.monitoreo.MetricasNegocio.PEDIDOS_WEB);
 
         // Guardar cada producto comprado
         for (DetalleVentaWeb detalle : detallesVenta) {

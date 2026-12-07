@@ -17,10 +17,10 @@
 <body>
 
     <!--Navbar-->
-    <nav th:replace="fragmentos/navbar :: nbar"></nav>
+    <nav th:replace="~{fragmentos/navbar :: nbar}"></nav>
 
     <!-- Modal de Iniciar Sesión -->
-    <div th:replace="fragmentos/modal-login :: modal-login"></div>
+    <div th:replace="~{fragmentos/modal-login :: modal-login}"></div>
 
     <!--Banner carrusel-->
     <div id="carouselExampleIndicators" class="carousel slide">
@@ -64,7 +64,7 @@
     </div>
 
     <!-- Offcanvas del carrito -->
-    <div th:replace="fragmentos/offcanvas-carrito :: offcanvas-carrito"></div>
+    <div th:replace="~{fragmentos/offcanvas-carrito :: offcanvas-carrito}"></div>
     <!---->
 
     <!--Alerta promocional-->
@@ -134,8 +134,8 @@
     </div>
 
     <!--Modal (ventana emergente)-->
-    <div th:replace="fragmentos/modal-detalle :: modal-detalle"></div>
-    <div th:replace="fragmentos/modal-detalle :: toast-carrito"></div>
+    <div th:replace="~{fragmentos/modal-detalle :: modal-detalle}"></div>
+    <div th:replace="~{fragmentos/modal-detalle :: toast-carrito}"></div>
     <!---->
 
     <!--Formulario-->
@@ -180,7 +180,7 @@
     <!---->
 
     <!--Footer-->
-    <div th:replace="fragmentos/footer :: footer"></div>
+    <div th:replace="~{fragmentos/footer :: footer}"></div>
     <!---->
 
     <div th:replace="~{fragmentos/alerta-exito :: alerta}"></div>

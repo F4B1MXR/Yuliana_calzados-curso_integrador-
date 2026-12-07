@@ -10,7 +10,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-// El administrador define los distritos con delivery y su precio
+
+/**
+ * El administrador define los distritos con delivery y su precio
+ */
 @Controller
 @RequestMapping("/admin/zonas-envio")
 public class ZonaEnvioController {

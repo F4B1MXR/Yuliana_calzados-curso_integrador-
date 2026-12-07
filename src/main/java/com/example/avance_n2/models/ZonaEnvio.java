@@ -8,7 +8,10 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-// Distrito al que se hace delivery y su precio de envío
+
+/**
+ * Distrito al que se hace delivery y su precio de envío
+ */
 @Entity
 @Table(name = "zona_envio")
 public class ZonaEnvio {

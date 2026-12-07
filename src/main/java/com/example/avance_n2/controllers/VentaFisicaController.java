@@ -29,6 +29,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Registro de ventas físicas en tienda por el vendedor (requiere caja abierta).
+ */
 @Controller
 @RequestMapping("/ventas-fisicas")
 public class VentaFisicaController {

@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Repositorio JPA (capa DAO) de la entidad {@link com.example.avance_n2.models.VentaFisica}: acceso a datos sin escribir SQL.
+ */
 public interface VentaFisicaRepository
         extends JpaRepository<VentaFisica, Integer> {
 

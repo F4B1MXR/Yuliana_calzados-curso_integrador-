@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Monitoreo | Yuliana Calzados</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-shell">
+
+        <div th:replace="~{fragmentos/admin-sidebar :: sidebar('monitoreo')}"></div>
+
+        <div class="admin-main">
+
+            <div th:replace="~{fragmentos/admin-topbar :: topbar('Monitoreo', 'Salud, rendimiento y métricas del sistema')}"></div>
+
+            <main class="admin-content">
+
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+                    <div>
+                        <p class="admin-eyebrow text-uppercase small mb-2">MONITOREO</p>
+                        <h1 class="h3 fw-bold mb-1">Estado del sistema</h1>
+                        <p class="text-secondary mb-0">
+                            Datos en tiempo real de Spring Boot Actuator y Micrometer. La página se actualiza cada 30 segundos.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-dark btn-sm" th:href="@{/actuator/health}" target="_blank" rel="noopener">/actuator/health</a>
+                        <a class="btn btn-outline-dark btn-sm" th:href="@{/actuator/metrics}" target="_blank" rel="noopener">/actuator/metrics</a>
+                        <a class="btn btn-outline-dark btn-sm" th:href="@{/actuator/prometheus}" target="_blank" rel="noopener">/actuator/prometheus</a>
+                    </div>
+                </div>
+
+                <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Salud</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1"><i class="bi bi-database me-1"></i>Base de datos</p>
+                            <span class="badge" th:classappend="${bdOk} ? 'text-bg-success' : 'text-bg-danger'" th:text="${bdOk} ? 'Conectada' : 'Sin conexión'">Conectada</span>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1"><i class="bi bi-hdd me-1"></i>Espacio en disco</p>
+                            <span class="badge" th:classappend="${discoOk} ? 'text-bg-success' : 'text-bg-danger'" th:text="${discoOk} ? 'Suficiente' : 'Poco espacio'">Suficiente</span>
+                            <span class="small text-secondary ms-1" th:text="|${discoLibreMb} MB libres|">MB</span>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1"><i class="bi bi-database-check me-1"></i>Último respaldo</p>
+                            <span class="fw-semibold" th:if="${ultimoRespaldo != null}"
+                                  th:text="${#temporals.format(ultimoRespaldo.fecha, 'dd/MM/yyyy HH:mm')}">fecha</span>
+                            <span class="badge text-bg-warning" th:if="${ultimoRespaldo == null}">Sin respaldos</span>
+                        </div></div>
+                    </div>
+                </div>
+
+                <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Rendimiento</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1">Memoria usada</p>
+                            <p class="h4 fw-bold mb-2" th:text="|${memoriaUsadaMb} MB|">0 MB</p>
+                            <div class="progress" style="height: 6px;" role="progressbar" th:attr="aria-valuenow=${memoriaPct}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-dark" th:style="|width: ${memoriaPct}%|"></div>
+                            </div>
+                            <p class="small text-secondary mb-0 mt-1" th:text="|de ${memoriaMaxMb} MB (${memoriaPct}%)|"></p>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1">CPU del proceso</p>
+                            <p class="h4 fw-bold mb-0" th:text="|${#numbers.formatDecimal(cpuPct, 1, 1)} %|">0 %</p>
+                            <p class="small text-secondary mb-0" th:text="|${hilos} hilos activos|"></p>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1">Peticiones atendidas</p>
+                            <p class="h4 fw-bold mb-0" th:text="${peticiones}">0</p>
+                            <p class="small text-secondary mb-0" th:text="|${errores5xx} con error (5xx)|"></p>
+                        </div></div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <p class="text-secondary small mb-1">Tiempo de respuesta</p>
+                            <p class="h4 fw-bold mb-0" th:text="|${promedioMs} ms|">0 ms</p>
+                            <p class="small text-secondary mb-0" th:text="|promedio · máx. ${maxMs} ms · activo ${uptime}|"></p>
+                        </div></div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <h2 class="h6 fw-bold mb-3"><i class="bi bi-graph-up me-1"></i>Métricas del negocio</h2>
+                            <table class="table table-sm mb-1">
+                                <tbody>
+                                    <tr th:each="m : ${negocio}">
+                                        <td th:text="${m.key}">Métrica</td>
+                                        <td class="text-end fw-semibold" th:text="${m.value}">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="small text-secondary mb-0">* Contados desde que se inició la aplicación.</p>
+                        </div></div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history me-1"></i>Tareas automáticas (cron jobs)</h2>
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Tarea</th><th>Horario</th><th>Última ejecución</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Respaldo diario</td><td class="text-nowrap">2:00 a. m.</td>
+                                        <td class="small" th:text="${tareas['respaldoDiario'] ?: 'Aún no se ejecuta'}"></td></tr>
+                                    <tr><td>Sincronizar pagos</td><td class="text-nowrap">Cada 30 min</td>
+                                        <td class="small" th:text="${tareas['sincronizarPagos'] ?: 'Aún no se ejecuta'}"></td></tr>
+                                    <tr><td>Reporte diario</td><td class="text-nowrap">8:00 a. m.</td>
+                                        <td class="small" th:text="${tareas['reporteDiario'] ?: 'Aún no se ejecuta'}"></td></tr>
+                                </tbody>
+                            </table>
+                        </div></div>
+                    </div>
+                </div>
+
+                <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Últimos eventos de los logs</h2>
+                <div class="row g-3">
+                    <div class="col-12 col-xl-4" th:each="bloque : ${ {
+                            {'Seguridad', 'seguridad.txt', logSeguridad},
+                            {'Rendimiento', 'rendimiento.txt', logRendimiento},
+                            {'Mantenimiento', 'mantenimiento.txt', logMantenimiento} } }">
+                        <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                            <h3 class="h6 fw-bold mb-2" th:text="${bloque[0]}">Log</h3>
+                            <p class="small text-secondary mb-2" th:text="|logs/${bloque[1]}|"></p>
+                            <div class="small bg-light p-2 rounded font-monospace" style="max-height: 240px; overflow: auto; word-break: break-word;">
+                                <div th:if="${#lists.isEmpty(bloque[2])}" class="text-secondary">Sin eventos todavía.</div>
+                                <div th:each="linea : ${bloque[2]}" th:text="${linea}" class="border-bottom py-1"
+                                     th:classappend="${#strings.contains(linea, ' ERROR ')} ? 'text-danger' : (${#strings.contains(linea, ' WARN ')} ? 'text-warning-emphasis' : '')">línea</div>
+                            </div>
+                        </div></div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>setTimeout(function () { location.reload(); }, 30000);</script>
+
+</body>
+</html>

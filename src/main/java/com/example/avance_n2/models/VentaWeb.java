@@ -9,6 +9,9 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Modelo VentaWeb: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "venta_web")
 public class VentaWeb {

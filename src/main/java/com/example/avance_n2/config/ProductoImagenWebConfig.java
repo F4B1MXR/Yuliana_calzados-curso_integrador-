@@ -7,6 +7,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Publica la carpeta de imágenes subidas de productos en la ruta /uploads/productos/.
+ */
 @Configuration
 public class ProductoImagenWebConfig implements WebMvcConfigurer {
 

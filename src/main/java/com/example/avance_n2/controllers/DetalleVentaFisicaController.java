@@ -7,6 +7,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Consulta de los detalles (productos) de cada venta física.
+ */
 @Controller
 @RequestMapping("/detalles-ventas-fisicas")
 public class DetalleVentaFisicaController {

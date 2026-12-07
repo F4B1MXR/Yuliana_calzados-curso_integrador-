@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Modelo RegistroClienteForm: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 public class RegistroClienteForm {
 
     @NotBlank(message = "El correo es obligatorio")

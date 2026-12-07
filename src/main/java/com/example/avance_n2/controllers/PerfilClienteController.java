@@ -40,6 +40,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+/**
+ * Perfil del cliente: datos personales, cambio de contraseña y "Mis pedidos".
+ */
 @Controller
 @RequestMapping("/mi-perfil")
 public class PerfilClienteController {

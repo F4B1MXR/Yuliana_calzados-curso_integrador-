@@ -11,6 +11,9 @@ import java.util.Map;
 
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * API REST del carrito de compras (agregar, quitar y listar productos del carrito del cliente).
+ */
 @RestController
 @RequestMapping("/api/carrito/{idUsuario}")
 public class CarritoApiController {

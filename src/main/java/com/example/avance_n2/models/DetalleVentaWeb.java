@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
+/**
+ * Modelo DetalleVentaWeb: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "detalle_venta_web")
 public class DetalleVentaWeb {

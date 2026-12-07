@@ -5,6 +5,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Modelo Carrito: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "Carrito")
 public class Carrito {

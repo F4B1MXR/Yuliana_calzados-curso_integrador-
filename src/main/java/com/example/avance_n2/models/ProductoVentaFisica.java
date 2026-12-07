@@ -2,6 +2,9 @@ package com.example.avance_n2.models;
 
 import java.util.List;
 
+/**
+ * Modelo ProductoVentaFisica: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 public class ProductoVentaFisica {
 
     private final Producto producto;

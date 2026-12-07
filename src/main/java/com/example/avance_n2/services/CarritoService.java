@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Lógica del carrito de compras: stock, cantidades y totales.
+ */
 @Service
 @Transactional
 public class CarritoService {
