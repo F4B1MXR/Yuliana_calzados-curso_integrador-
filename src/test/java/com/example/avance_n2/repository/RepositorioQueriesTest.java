@@ -47,7 +47,7 @@ class RepositorioQueriesTest {
     void usuarioRepositoryBuscaCorreoYDetectaExistencia() {
         Usuario usuario = new Usuario();
         usuario.setCorreoUsu("repositor@ejemplo.com");
-        usuario.setContrasenaUsu("hash-valido");
+        usuario.setContrasenaUsu("HashValido1");
         usuarioRepository.save(usuario);
 
         Optional<Usuario> encontrado =
@@ -70,7 +70,7 @@ class RepositorioQueriesTest {
     void carritoRepositoryEncuentraSoloElCarritoActivoDelUsuario() {
         Usuario usuario = new Usuario();
         usuario.setCorreoUsu("carrito@ejemplo.com");
-        usuario.setContrasenaUsu("hash-valido");
+        usuario.setContrasenaUsu("HashValido1");
         usuario = usuarioRepository.save(usuario);
 
         Carrito finalizado = new Carrito();

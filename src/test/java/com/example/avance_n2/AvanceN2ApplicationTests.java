@@ -240,7 +240,7 @@ class AvanceN2ApplicationTests {
 			.andExpect(content().string(containsString("987654321")))
 			.andExpect(content().string(not(containsString("id=\"cargo\""))))
 			.andExpect(content().string(not(
-				containsString("encoded-password")
+				containsString("ClaveSegura1")
 			)));
 
 		Usuario trabajadorUsuario = crearUsuarioPrueba();
@@ -302,7 +302,7 @@ class AvanceN2ApplicationTests {
 	private Usuario crearUsuarioPrueba() {
 		Usuario usuario = new Usuario();
 		usuario.setCorreoUsu(UUID.randomUUID() + "@ejemplo.com");
-		usuario.setContrasenaUsu("encoded-password");
+		usuario.setContrasenaUsu("ClaveSegura1");
 		usuario.setEstadoUsu(Usuario.EstadoUsuario.Activo);
 		Usuario guardado = usuarioRepository.saveAndFlush(usuario);
 		assertNotNull(guardado.getIdUsuario());
