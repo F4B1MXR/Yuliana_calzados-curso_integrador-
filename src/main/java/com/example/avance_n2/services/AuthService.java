@@ -15,6 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 
+/**
+ * Lógica de autenticación y registro de clientes (capa de servicio).
+ */
 @Service
 public class AuthService {
 

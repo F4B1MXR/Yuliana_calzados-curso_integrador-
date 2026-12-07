@@ -5,6 +5,9 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+/**
+ * Agrega a todas las vistas los datos del usuario que inició sesión.
+ */
 @ControllerAdvice
 public class UsuarioSesionAdvice {
 

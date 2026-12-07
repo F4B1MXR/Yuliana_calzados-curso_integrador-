@@ -14,6 +14,9 @@ import org.springframework.ui.Model;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * Controlador de las vistas del carrito y del checkout (datos de envío y pago).
+ */
 @Controller 
 public class CarritoController {
 

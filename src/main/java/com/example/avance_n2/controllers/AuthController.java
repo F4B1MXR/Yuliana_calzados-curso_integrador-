@@ -32,6 +32,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Controlador de autenticación: login, registro de clientes, cierre de sesión y recuperación de contraseña.
+ */
 @Controller
 public class AuthController {
 

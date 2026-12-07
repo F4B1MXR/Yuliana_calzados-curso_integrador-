@@ -25,6 +25,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Controlador del dashboard del administrador (capa de presentación MVC).
+ */
 @Controller
 @RequestMapping("/admin")
 public class AdminController {

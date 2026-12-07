@@ -7,6 +7,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
+/**
+ * Validaciones de negocio de usuarios (correo único, contraseña).
+ */
 @Component
 public class UsuarioValidator implements Validator {
 

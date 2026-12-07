@@ -11,6 +11,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * CRUD de categorías de productos para el administrador.
+ */
 @Controller
 @RequestMapping("/categorias")
 public class CategoriaController {

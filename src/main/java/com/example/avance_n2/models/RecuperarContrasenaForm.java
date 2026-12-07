@@ -5,8 +5,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-// Formulario de "¿Olvidaste tu contraseña?". La nueva contraseña sigue
-// las mismas reglas que el registro.
+
+/**
+ * Formulario de "¿Olvidaste tu contraseña?". La nueva contraseña sigue las mismas reglas que el registro.
+ */
 public class RecuperarContrasenaForm {
 
     @NotBlank(message = "El correo es obligatorio")

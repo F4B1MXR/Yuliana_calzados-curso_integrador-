@@ -16,7 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-// Conexión con Mercado Pago (Checkout Pro) usando su API REST
+
+/**
+ * Conexión con Mercado Pago (Checkout Pro) usando su API REST
+ */
 @Service
 public class MercadoPagoService {
 
@@ -119,6 +122,10 @@ public class MercadoPagoService {
 
     // Deja el pedido como pagado; si aún estaba "Pendiente", pasa a "En preparación"
     public static void marcarComoPagado(VentaWeb venta) {
+        if (!"Pagado".equals(venta.getEstadoPagoWeb())) {
+            com.example.avance_n2.monitoreo.MetricasNegocio.contar(
+                com.example.avance_n2.monitoreo.MetricasNegocio.PAGOS_APROBADOS);
+        }
         venta.setEstadoPagoWeb("Pagado");
         if ("Pendiente".equals(venta.getEstadoVentWeb())) {
             venta.setEstadoVentWeb("En preparación");

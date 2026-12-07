@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Modelo Caja: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "caja")
 public class Caja {

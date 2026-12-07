@@ -5,6 +5,9 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Modelo Cliente: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "Cliente")
 public class Cliente {

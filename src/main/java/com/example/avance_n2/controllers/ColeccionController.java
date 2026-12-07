@@ -13,6 +13,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * Vista pública de la colección de productos con filtros.
+ */
 @Controller 
 public class ColeccionController {
 

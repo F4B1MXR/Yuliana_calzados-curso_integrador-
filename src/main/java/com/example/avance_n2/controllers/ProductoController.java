@@ -17,6 +17,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+/**
+ * CRUD de productos (con imagen) para el administrador.
+ */
 @Controller
 @RequestMapping("/productos")
 public class ProductoController {

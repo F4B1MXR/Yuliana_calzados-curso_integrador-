@@ -12,7 +12,10 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-// Pago en línea de pedidos web con Mercado Pago
+
+/**
+ * Pago en línea de pedidos web con Mercado Pago
+ */
 @Controller
 @RequestMapping("/pagos/mercadopago")
 public class PagoMercadoPagoController {

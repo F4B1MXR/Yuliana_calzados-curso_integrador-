@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * CRUD de clientes para el administrador.
+ */
 @Controller
 @RequestMapping("/clientes")
 public class ClienteController {

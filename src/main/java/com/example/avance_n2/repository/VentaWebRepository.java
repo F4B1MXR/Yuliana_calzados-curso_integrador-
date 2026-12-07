@@ -9,6 +9,9 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Repositorio JPA (capa DAO) de la entidad {@link com.example.avance_n2.models.VentaWeb}: acceso a datos sin escribir SQL.
+ */
 public interface VentaWebRepository extends JpaRepository<VentaWeb, Integer> {
 
     @EntityGraph(attributePaths = {

@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Modelo VentaFisica: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "venta_fisica")
 public class VentaFisica {

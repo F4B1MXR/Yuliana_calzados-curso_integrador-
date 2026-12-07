@@ -24,6 +24,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
 
+/**
+ * Gestión unificada de usuarios (cuentas de clientes y trabajadores).
+ */
 @Controller
 @RequestMapping("/usuarios")
 public class UsuarioController {

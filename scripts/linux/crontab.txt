@@ -1,0 +1,5 @@
+# Yuliana Calzados - tareas programadas del servidor (cron jobs)
+# Instalar con: crontab scripts/linux/crontab.txt   (ajusta la ruta del proyecto)
+# minuto hora día mes día-semana comando
+0 2 * * *   cd /opt/yuliana-calzados && ./scripts/linux/respaldar.sh       >> logs/cron.txt 2>&1
+*/5 * * * * cd /opt/yuliana-calzados && ./scripts/linux/verificar-salud.sh >> logs/cron.txt 2>&1

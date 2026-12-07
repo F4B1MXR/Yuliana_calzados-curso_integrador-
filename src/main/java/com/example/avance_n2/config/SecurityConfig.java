@@ -1,6 +1,7 @@
 package com.example.avance_n2.config;
 
 import com.example.avance_n2.models.SesionUsuario;
+import com.example.avance_n2.monitoreo.MetricasNegocio;
 import com.example.avance_n2.services.AuthService;
 import com.example.avance_n2.services.IntentosLoginService;
 
@@ -17,6 +18,9 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 
 import jakarta.servlet.http.HttpSession;
 
+/**
+ * Configuración de Spring Security: permisos por rol (Cliente, Vendedor, Administrador), inicio de sesión, bloqueo por intentos fallidos y registro de eventos de seguridad.
+ */
 @Configuration
 public class SecurityConfig {
 
@@ -38,6 +42,10 @@ public class SecurityConfig {
                     "/css/**", "/js/**", "/img/**", "/data/**", "/manuales/manual-cliente.pdf",
                     "/uploads/**", "/webjars/**", "/error"
                 ).permitAll()
+                // Monitoreo: el estado de salud es público (para herramientas externas);
+                // métricas y demás endpoints de Actuator, solo el administrador.
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                .requestMatchers("/actuator/**").hasRole("Administrador")
                 .requestMatchers("/manuales/manual-vendedor.pdf").hasAnyRole("Vendedor", "Administrador")
                 .requestMatchers("/manuales/manual-administrador.pdf").hasRole("Administrador")
                 .requestMatchers("/mi-perfil/**", "/pagos/**").hasRole("Cliente")
@@ -82,6 +90,7 @@ public class SecurityConfig {
                     }
                     boolean seBloqueo = intentosLoginService.registrarFallo(correo);
                     SEGURIDAD.warn("Login fallido: correo={} ip={}", correo, ip);
+                    MetricasNegocio.contar(MetricasNegocio.LOGIN_FALLIDO);
                     if (seBloqueo) {
                         SEGURIDAD.warn("Cuenta bloqueada {} minutos por {} intentos fallidos: correo={} ip={}",
                             IntentosLoginService.TIEMPO_BLOQUEO.toMinutes(),
@@ -120,6 +129,7 @@ public class SecurityConfig {
             String correo = authentication.getName();
             intentosLoginService.registrarExito(correo);
             SEGURIDAD.info("Login correcto: correo={} ip={}", correo, request.getRemoteAddr());
+            MetricasNegocio.contar(MetricasNegocio.LOGIN_CORRECTO);
             SesionUsuario usuario =
                 authService.obtenerSesionUsuario(correo);
             HttpSession session = request.getSession();

@@ -83,6 +83,13 @@
                     Respaldos
                 </a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${activo == 'monitoreo'} ? 'active'" th:href="@{/admin/monitoreo}">
+                    <i class="bi bi-activity"></i>
+                    Monitoreo
+                </a>
+            </li>
         </ul>
 
         <div class="mt-auto pt-4 border-top border-light border-opacity-10">

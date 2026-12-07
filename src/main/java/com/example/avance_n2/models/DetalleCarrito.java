@@ -17,6 +17,9 @@ import jakarta.validation.constraints.NotNull;
         )
     }
 )
+/**
+ * Modelo DetalleCarrito: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 public class DetalleCarrito {
 
     @Id

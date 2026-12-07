@@ -13,6 +13,9 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * CRUD de variaciones de producto (talla, color y stock).
+ */
 @Controller
 @RequestMapping("/variaciones")
 public class ProductoVariacionController {

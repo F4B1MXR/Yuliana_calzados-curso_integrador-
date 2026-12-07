@@ -8,6 +8,9 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
+/**
+ * Modelo Producto: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "productos")
 public class Producto {

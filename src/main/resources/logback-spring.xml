@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logs de Yuliana Calzados (monitoreo).
+  - Formato con fecha, nivel (ERROR, WARN, INFO, DEBUG), hilo y categoría.
+  - logs/yuliana-calzados.txt   : log general (rota cada día, guarda 30 días, máx. 1 GB)
+  - logs/seguridad.txt          : logins, bloqueos, accesos denegados, respaldos
+  - logs/rendimiento.txt        : peticiones lentas y errores 5xx
+  - logs/mantenimiento.txt      : resultado de las tareas automáticas (cron jobs)
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <springProperty name="LOG_DIR" source="app.logs-dir" defaultValue="logs"/>
+
+    <property name="PATRON"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"/>
+
+    <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>${CONSOLE_LOG_PATTERN}</pattern></encoder>
+    </appender>
+
+    <appender name="GENERAL" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/yuliana-calzados.txt</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/yuliana-calzados.%d{yyyy-MM-dd}.txt</fileNamePattern>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern><charset>UTF-8</charset></encoder>
+    </appender>
+
+    <appender name="SEGURIDAD" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/seguridad.txt</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/seguridad.%d{yyyy-MM-dd}.txt</fileNamePattern>
+            <maxHistory>90</maxHistory>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern><charset>UTF-8</charset></encoder>
+    </appender>
+
+    <appender name="RENDIMIENTO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/rendimiento.txt</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/rendimiento.%d{yyyy-MM-dd}.txt</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern><charset>UTF-8</charset></encoder>
+    </appender>
+
+    <appender name="MANTENIMIENTO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/mantenimiento.txt</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/mantenimiento.%d{yyyy-MM-dd}.txt</fileNamePattern>
+            <maxHistory>90</maxHistory>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern><charset>UTF-8</charset></encoder>
+    </appender>
+
+    <!-- Categorías propias: van a su archivo y también al log general -->
+    <logger name="seguridad" level="INFO"><appender-ref ref="SEGURIDAD"/></logger>
+    <logger name="rendimiento" level="INFO"><appender-ref ref="RENDIMIENTO"/></logger>
+    <logger name="mantenimiento" level="INFO"><appender-ref ref="MANTENIMIENTO"/></logger>
+
+    <!-- Menos ruido de librerías -->
+    <logger name="org.hibernate.SQL" level="WARN"/>
+    <logger name="org.springframework" level="INFO"/>
+    <logger name="com.example.avance_n2" level="INFO"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLA"/>
+        <appender-ref ref="GENERAL"/>
+    </root>
+</configuration>

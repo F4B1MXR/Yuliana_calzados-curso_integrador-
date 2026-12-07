@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
+/**
+ * Repositorio JPA (capa DAO) de la entidad {@link com.example.avance_n2.models.Producto}: acceso a datos sin escribir SQL.
+ */
 public interface ProductoRepository
         extends JpaRepository<Producto, Integer> {
 

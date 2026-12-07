@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Modelo Usuario: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 @Entity
 @Table(name = "Usuarios")
 public class Usuario {

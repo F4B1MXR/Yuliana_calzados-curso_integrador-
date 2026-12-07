@@ -34,8 +34,8 @@ Yuliana Calzados es un sistema web orientado a la venta de calzado femenino. Su 
 ## Instalación y ejecución
 
 1. Clonar el repositorio desde GitHub.
-2. Crear la base de datos `yuliana_calzados` en MySQL.
-3. Configurar las credenciales de MySQL en `src/main/resources/application.properties`.
+2. Crear la base de datos `yuliana_calzados3` en MySQL y ejecutar `schema_yuliana_calzados.sql` y `datos.sql`.
+3. (Opcional) Definir las variables `DB_USERNAME` y `DB_PASSWORD`; si no, se usan los valores locales de `application.properties`.
 4. Abrir una terminal en la carpeta del proyecto.
 5. Ejecutar la aplicación en Windows:
 
@@ -45,14 +45,61 @@ Yuliana Calzados es un sistema web orientado a la venta de calzado femenino. Su 
 
 6. Abrir el navegador y acceder a `http://localhost:8080/`.
 
-## Monitoreo y logs
+## Pruebas
 
-Actuator sirve para monitorear la aplicación; la escritura de logs se configura por separado. Spring Boot Actuator expone estos endpoints:
+```powershell
+.\mvnw.cmd test      # 106 pruebas automáticas (JUnit 5 + Mockito + MockMvc, base H2 en memoria)
+.\mvnw.cmd verify    # además genera el reporte de cobertura en target/site/jacoco/index.html
+```
 
-- `http://localhost:8080/actuator/health`: estado de la aplicación.
-- `http://localhost:8080/actuator/info`: información básica de la aplicación.
+## Documentación técnica (Javadoc)
 
-Los logs de Spring Boot se escriben en `logs/yuliana-calzados.txt`, relativo a la carpeta desde la que se inicia la aplicación. Para registrar eventos propios desde un servicio o controlador, usa SLF4J (`LoggerFactory` y `log.info(...)`). La carpeta y el archivo se crean al iniciar; `logs/` está excluida del control de versiones.
+```powershell
+.\mvnw.cmd javadoc:javadoc
+```
+
+Se genera en `target/reports/apidocs/index.html`. Cada paquete describe su capa (MVC + DAO).
+
+## Monitoreo
+
+- **Salud:** `http://localhost:8080/actuator/health` (público). Con sesión de administrador muestra el detalle: base de datos, disco y respaldos.
+- **Rendimiento y métricas:** `/actuator/metrics` y `/actuator/prometheus` (solo administrador). Incluye tiempos de respuesta, memoria, CPU y métricas del negocio (`yuliana.*`).
+- **Panel Monitoreo:** menú del administrador → *Monitoreo*. Resume salud, rendimiento, métricas, tareas automáticas y últimos eventos.
+- **Logs** (`src/main/resources/logback-spring.xml`), con niveles ERROR/WARN/INFO/DEBUG, rotación diaria e historial de 30 a 90 días:
+  - `logs/yuliana-calzados.txt`: log general.
+  - `logs/seguridad.txt`: logins, bloqueos, accesos denegados, respaldos.
+  - `logs/rendimiento.txt`: peticiones lentas (más de 1500 ms) y errores 5xx.
+  - `logs/mantenimiento.txt`: resultado de las tareas automáticas.
+
+## Mantenimiento
+
+**Tareas automáticas (cron jobs dentro de la app, `TareasProgramadas`):**
+
+| Tarea | Horario (configurable en `application.properties`) |
+|---|---|
+| Respaldo de la base de datos + borrar respaldos de más de 7 días | Todos los días, 2:00 a. m. |
+| Sincronizar pagos pendientes con Mercado Pago | Cada 30 minutos |
+| Reporte diario (pedidos pendientes, stock bajo) en el log | Todos los días, 8:00 a. m. |
+
+**Respaldos desde el panel:** menú del administrador → *Respaldos* (crear, descargar, restaurar, eliminar).
+
+**Scripts** (carpeta `scripts/`):
+
+| Windows | Linux / servidor | Qué hace |
+|---|---|---|
+| `windows\respaldar.bat` | `linux/respaldar.sh` | Respaldo con `mysqldump` en `backups/` y borra los de más de 7 días |
+| `windows\restaurar.bat archivo.sql` | `linux/restaurar.sh archivo.sql.gz` | Restaura un respaldo (pide confirmación) |
+| `windows\programar-respaldo.bat` | `linux/crontab.txt` | Programa el respaldo diario (Programador de tareas / cron) |
+| `windows\verificar-salud.bat` | `linux/verificar-salud.sh` | Consulta `/actuator/health` y avisa si la app no responde |
+| `windows\iniciar.bat` | `linux/desplegar.sh` | Compila con Maven y ejecuta / despliega con Docker |
+
+La contraseña de MySQL nunca se escribe en los scripts: se toma de la variable `DB_PASSWORD` o se pregunta al ejecutarlos.
+
+## Despliegue
+
+- **Variables de entorno:** `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `MP_ACCESS_TOKEN` (opcionales en local: si faltan se usa el MySQL local).
+- **Maven:** `.\mvnw.cmd clean package` genera `target/avance_n2-0.0.1-SNAPSHOT.jar` (corre las pruebas antes).
+- **Docker:** el `Dockerfile` compila con Maven y ejecuta el `.jar` en Java 21 (puerto `PORT`, por defecto 10000). Ver `scripts/linux/desplegar.sh`.
 
 ## Control de versiones
 

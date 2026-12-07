@@ -6,6 +6,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Modelo UsuarioEdicionForm: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 public class UsuarioEdicionForm {
 
     @NotNull(message = "No se encontró el usuario que deseas editar")

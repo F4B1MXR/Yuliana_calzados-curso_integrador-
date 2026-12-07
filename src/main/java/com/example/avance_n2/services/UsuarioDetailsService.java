@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 
+/**
+ * Carga los usuarios para Spring Security desde la base de datos.
+ */
 @Service
 public class UsuarioDetailsService implements UserDetailsService {
 

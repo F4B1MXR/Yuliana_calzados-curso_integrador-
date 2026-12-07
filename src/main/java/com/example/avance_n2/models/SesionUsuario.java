@@ -2,6 +2,9 @@ package com.example.avance_n2.models;
 
 import java.io.Serializable;
 
+/**
+ * Modelo SesionUsuario: entidad o formulario de la capa de datos (MVC - Modelo).
+ */
 public class SesionUsuario implements Serializable {
 
     private final Integer idUsuario;
