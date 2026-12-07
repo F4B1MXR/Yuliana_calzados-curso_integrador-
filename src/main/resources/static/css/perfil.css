@@ -707,3 +707,16 @@
         transition: none;
     }
 }
+
+/* Botón "Ya pagué, verificar pago": claro para que se lea sobre la tarjeta */
+.btn.btn-verificar-pago {
+    background-color: #fff;
+    color: #3B2F2A;
+    border: 1px solid #3B2F2A;
+}
+.btn.btn-verificar-pago:hover,
+.btn.btn-verificar-pago:focus {
+    background-color: #F3EBE4;
+    color: #3B2F2A;
+    border-color: #3B2F2A;
+}
