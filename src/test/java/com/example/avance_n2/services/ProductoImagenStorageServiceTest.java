@@ -1,24 +1,33 @@
 package com.example.avance_n2.services;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.Map;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.Uploader;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockMultipartFile;
 
 class ProductoImagenStorageServiceTest {
 
-    @TempDir
-    Path tempDirectory;
-
     @Test
-    void storesValidJpegWithGeneratedName() throws Exception {
+    void uploadsValidJpegToProductsFolderAndReturnsSecureUrl() throws Exception {
+        Cloudinary cloudinary = mock(Cloudinary.class);
+        Uploader uploader = mock(Uploader.class);
+        when(cloudinary.uploader()).thenReturn(uploader);
+        when(uploader.upload(any(byte[].class), anyMap())).thenReturn(
+            Map.of("secure_url", "https://res.cloudinary.com/demo/image/upload/productos/item.jpg")
+        );
         ProductoImagenStorageService service =
-            new ProductoImagenStorageService(tempDirectory.toString());
+            new ProductoImagenStorageService(cloudinary);
         MockMultipartFile image = new MockMultipartFile(
             "imagen",
             "producto.jpg",
@@ -28,20 +37,21 @@ class ProductoImagenStorageServiceTest {
             }
         );
 
-        String publicPath = service.guardar(image);
-        Path storedFile = tempDirectory.resolve(
-            publicPath.substring("/uploads/productos/".length())
-        );
+        String imageUrl = service.guardar(image);
 
-        assertTrue(publicPath.startsWith("/uploads/productos/"));
-        assertTrue(publicPath.endsWith(".jpg"));
-        assertTrue(Files.exists(storedFile));
+        assertEquals(
+            "https://res.cloudinary.com/demo/image/upload/productos/item.jpg",
+            imageUrl
+        );
+        verify(uploader).upload(any(byte[].class), org.mockito.ArgumentMatchers.argThat(
+            params -> "productos".equals(params.get("folder"))
+        ));
     }
 
     @Test
     void rejectsFilesThatAreNotSupportedImages() {
         ProductoImagenStorageService service =
-            new ProductoImagenStorageService(tempDirectory.toString());
+            new ProductoImagenStorageService(null);
         MockMultipartFile image = new MockMultipartFile(
             "imagen",
             "producto.jpg",
@@ -53,9 +63,15 @@ class ProductoImagenStorageServiceTest {
     }
 
     @Test
-    void storesValidPngWithPngExtension() throws Exception {
+    void acceptsValidPng() throws Exception {
+        Cloudinary cloudinary = mock(Cloudinary.class);
+        Uploader uploader = mock(Uploader.class);
+        when(cloudinary.uploader()).thenReturn(uploader);
+        when(uploader.upload(any(byte[].class), anyMap())).thenReturn(
+            Map.of("secure_url", "https://res.cloudinary.com/demo/image/upload/productos/item.png")
+        );
         ProductoImagenStorageService service =
-            new ProductoImagenStorageService(tempDirectory.toString());
+            new ProductoImagenStorageService(cloudinary);
         MockMultipartFile image = new MockMultipartFile(
             "imagen",
             "producto.png",
@@ -65,21 +81,19 @@ class ProductoImagenStorageServiceTest {
             }
         );
 
-        String publicPath = service.guardar(image);
-
-        assertTrue(publicPath.startsWith("/uploads/productos/"));
-        assertTrue(publicPath.endsWith(".png"));
-        assertTrue(Files.exists(
-            tempDirectory.resolve(publicPath.substring(
-                "/uploads/productos/".length()
-            ))
-        ));
+        assertTrue(service.guardar(image).endsWith(".png"));
     }
 
     @Test
-    void storesValidWebpWithWebpExtension() throws Exception {
+    void acceptsValidWebp() throws Exception {
+        Cloudinary cloudinary = mock(Cloudinary.class);
+        Uploader uploader = mock(Uploader.class);
+        when(cloudinary.uploader()).thenReturn(uploader);
+        when(uploader.upload(any(byte[].class), anyMap())).thenReturn(
+            Map.of("secure_url", "https://res.cloudinary.com/demo/image/upload/productos/item.webp")
+        );
         ProductoImagenStorageService service =
-            new ProductoImagenStorageService(tempDirectory.toString());
+            new ProductoImagenStorageService(cloudinary);
         byte[] webp = new byte[12];
         webp[0] = 'R';
         webp[1] = 'I';
@@ -97,15 +111,13 @@ class ProductoImagenStorageServiceTest {
             webp
         );
 
-        String publicPath = service.guardar(image);
-
-        assertTrue(publicPath.endsWith(".webp"));
+        assertTrue(service.guardar(image).endsWith(".webp"));
     }
 
     @Test
-    void emptyImageReturnsNull() throws Exception {
+    void emptyImageReturnsNullWithoutCloudinaryCredentials() throws Exception {
         ProductoImagenStorageService service =
-            new ProductoImagenStorageService(tempDirectory.toString());
+            new ProductoImagenStorageService(null);
         MockMultipartFile image = new MockMultipartFile(
             "imagen",
             "vacio.jpg",
@@ -119,7 +131,7 @@ class ProductoImagenStorageServiceTest {
     @Test
     void rejectsImagesOverFiveMegabytes() {
         ProductoImagenStorageService service =
-            new ProductoImagenStorageService(tempDirectory.toString());
+            new ProductoImagenStorageService(null);
         MockMultipartFile image = new MockMultipartFile(
             "imagen",
             "grande.jpg",
@@ -132,5 +144,26 @@ class ProductoImagenStorageServiceTest {
             () -> service.guardar(image)
         );
         assertTrue(error.getMessage().contains("5 MB"));
+    }
+
+    @Test
+    void reportsMissingCloudinaryConfigurationWhenUploadingValidImage() {
+        ProductoImagenStorageService service =
+            new ProductoImagenStorageService(null);
+        MockMultipartFile image = new MockMultipartFile(
+            "imagen",
+            "producto.jpg",
+            "image/jpeg",
+            new byte[] {
+                (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x00
+            }
+        );
+
+        IllegalStateException error = assertThrows(
+            IllegalStateException.class,
+            () -> service.guardar(image)
+        );
+
+        assertTrue(error.getMessage().contains("CLOUDINARY_API_SECRET"));
     }
 }
