@@ -1,0 +1,6 @@
+# Configuración SOLO para tu PC (no se sube a GitHub).
+# 1) Copia este archivo a src/main/resources/application-local.properties
+# 2) Cambia la contraseña por la de tu MySQL
+spring.datasource.url=jdbc:mysql://localhost:3306/yuliana_calzados3
+spring.datasource.username=root
+spring.datasource.password=alumno
