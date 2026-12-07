@@ -18,7 +18,7 @@
 <body>
 
   <!-- Navbar -->
-  <nav th:replace="fragmentos/navbar :: nbar"></nav>
+  <nav th:replace="~{fragmentos/navbar :: nbar}"></nav>
   <!---->
 
   <!-- Confirmación Horizontal -->
@@ -101,15 +101,15 @@
   </main>
 
   <!-- Modal Iniciar Sesión -->
-  <div th:replace="fragmentos/modal-login :: modal-login"></div>
+  <div th:replace="~{fragmentos/modal-login :: modal-login}"></div>
   <!---->
 
   <!-- Offcanvas Carrito -->
-  <div th:replace="fragmentos/offcanvas-carrito :: offcanvas-carrito"></div>
+  <div th:replace="~{fragmentos/offcanvas-carrito :: offcanvas-carrito}"></div>
   <!---->
 
   <!-- Footer -->
-  <div th:replace="fragmentos/footer :: footer"></div>
+  <div th:replace="~{fragmentos/footer :: footer}"></div>
   <!---->
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
